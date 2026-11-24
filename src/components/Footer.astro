@@ -1,6 +1,7 @@
 ---
 import { enlaceTel, formatoVisible } from '../lib/telefono';
 import type { Empresa } from '../lib/tipos';
+import IconoInstagram from './IconoInstagram.astro';
 
 interface Props {
   empresa: Empresa;
@@ -13,13 +14,15 @@ const anio = new Date().getFullYear();
     <div>
       <p class="pie__marca">{empresa.nombre}</p>
       <p>Servicio técnico y equipamiento dental en La Rioja.</p>
+      <a class="pie__social" href={empresa.instagram} target="_blank" rel="noopener noreferrer" aria-label="SIYO Dental en Instagram">
+        <IconoInstagram tamano={22} />
+      </a>
     </div>
     <address class="pie__contacto">
       {empresa.mostrarDireccion && (
         <p>{empresa.direccion.calle}<br />{empresa.direccion.cp} {empresa.direccion.localidad}, {empresa.direccion.provincia}</p>
       )}
       <p><a href={enlaceTel(empresa.telefono)}>{formatoVisible(empresa.telefono)}</a></p>
-      <p><a href={empresa.instagram} target="_blank" rel="noopener noreferrer">Instagram</a></p>
     </address>
     <nav aria-label="Legal">
       <ul class="pie__legal">
@@ -37,6 +40,11 @@ const anio = new Date().getFullYear();
   .pie a { color: #e8ece8; }
   .pie__rejilla { display: grid; gap: 2rem; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
   .pie__marca { font-weight: 800; font-size: 1.2rem; margin-bottom: 0.3rem; }
+  .pie__social {
+    display: inline-grid; place-items: center; width: 44px; height: 44px; margin-top: 0.4rem;
+    border: 1.5px solid rgb(232 236 232 / 0.5); border-radius: 50%; transition: background-color 0.2s, color 0.2s;
+  }
+  .pie__social:hover { background: #e8ece8; color: var(--color-antracita); }
   .pie__contacto { font-style: normal; }
   .pie__contacto p { margin-bottom: 0.4rem; }
   .pie__legal { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.4rem; }

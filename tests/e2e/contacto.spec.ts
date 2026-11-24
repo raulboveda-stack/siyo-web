@@ -34,6 +34,21 @@ test('contacto tiene el contenedor del formulario', async ({ page }) => {
   await expect(page.locator('#formulario')).toHaveCount(1);
 });
 
+test('contacto enlaza a Instagram', async ({ page }) => {
+  await page.goto('/contacto/');
+  const ig = page.locator('[data-datos-contacto] a[href="https://www.instagram.com/siyo_dental/"]');
+  await expect(ig).toBeVisible();
+  await expect(ig).toContainText('@siyo_dental');
+  await expect(ig).toHaveAttribute('rel', /noopener/);
+});
+
+test('el pie muestra el icono de Instagram con nombre accesible', async ({ page }) => {
+  await page.goto('/');
+  const ig = page.locator('footer a[aria-label="SIYO Dental en Instagram"]');
+  await expect(ig).toHaveAttribute('href', 'https://www.instagram.com/siyo_dental/');
+  await expect(ig.locator('svg')).toHaveCount(1);
+});
+
 for (const ruta of ['/aviso-legal/', '/privacidad/', '/cookies/', '/sobre-siyo/']) {
   test(`${ruta} responde 200`, async ({ page }) => {
     const res = await page.goto(ruta);

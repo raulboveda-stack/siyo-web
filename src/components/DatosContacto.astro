@@ -1,11 +1,13 @@
 ---
 import { enlaceTel, enlaceWhatsApp, formatoVisible } from '../lib/telefono';
 import type { Empresa } from '../lib/tipos';
+import IconoInstagram from './IconoInstagram.astro';
 
 interface Props {
   empresa: Empresa;
 }
 const { empresa } = Astro.props;
+const usuarioInstagram = `@${new URL(empresa.instagram).pathname.replaceAll('/', '')}`;
 ---
 <dl class="datos" data-datos-contacto>
   <div>
@@ -23,6 +25,14 @@ const { empresa } = Astro.props;
     </div>
   )}
   <div>
+    <dt>Instagram</dt>
+    <dd>
+      <a class="social" href={empresa.instagram} target="_blank" rel="noopener noreferrer">
+        <IconoInstagram tamano={18} /> {usuarioInstagram}
+      </a>
+    </dd>
+  </div>
+  <div>
     <dt>Horario</dt>
     <dd>{empresa.horario.map((h) => <span class="horario">{h.dias}: {h.horas}</span>)}</dd>
   </div>
@@ -33,4 +43,5 @@ const { empresa } = Astro.props;
   dt { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.1em; font-weight: 700; color: var(--color-verde); }
   dd { margin: 0.2rem 0 0; font-weight: 600; }
   .horario { display: block; }
+  .social { display: inline-flex; align-items: center; gap: 0.4rem; }
 </style>
