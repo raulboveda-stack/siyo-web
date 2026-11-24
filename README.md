@@ -72,6 +72,7 @@ npm run check:provisional
 | `PUBLIC_TURNSTILE_SITEKEY` | build | Clave pública de Turnstile. Sin ella no se muestra el widget. |
 | `PUBLIC_CF_ANALYTICS_TOKEN` | build | Cloudflare Web Analytics (sin cookies). Opcional. |
 | `TURNSTILE_SECRET` | Function | Secreto de Turnstile. Sin él, el formulario rechaza todo. |
+| `TURNSTILE_HOSTNAME` | Function | Opcional. Hostname que debe validar Turnstile (por defecto, el de la petición). Útil en local con las claves de prueba. |
 | `RESEND_API_KEY` | Function | Clave de Resend para enviar el email. |
 | `EMAIL_DESTINO` | Function | Buzón de SIYO que recibe las solicitudes. |
 | `EMAIL_REMITENTE` | Function | Remitente verificado en Resend (p. ej. `web@dominio`). |
@@ -91,6 +92,14 @@ Los secretos van en `.dev.vars` (local, ignorado por Git) y en el panel de Cloud
 
 ## Seguridad
 
+Referencias: OWASP Top 10:2025 (A02 configuración, A03 cadena de suministro, A05 inyección), OWASP Secure Headers.
+
+- **Cabeceras** en `public/_headers`: HSTS con preload, `nosniff`, `Referrer-Policy`, `Permissions-Policy`, COOP, `X-Frame-Options: DENY` y CSP con `frame-ancestors 'none'`, `base-uri`, `form-action`, `object-src 'none'`.
+- **`public/_routes.json`** limita las Functions a `/api/*`. Sin él, las páginas pasan por las Functions y `_headers` no se aplica (comprobado con `wrangler pages dev`).
+- **CSP por hashes** generada por Astro (`security.csp`): sin `unsafe-inline` en scripts. No uses atributos `style="..."` ni scripts en línea sin pasar por Astro: la CSP los bloqueará (y el test e2e lo detecta).
+- **Formulario**: comprobación de origen (CSRF), límite de 6 MB, Turnstile con verificación de hostname, honeypot, validación en servidor, firma real de las imágenes (*magic bytes*), nombres de adjuntos saneados, sin saltos de línea en cabeceras de email, HTML escapado, timeouts de 8 s y sin detalles de error al cliente.
+- **Rate limiting**: regla de Cloudflare WAF al desplegar (ver Despliegue).
+- **`/.well-known/security.txt`** (RFC 9116): actualizar `Contact`, `Canonical` y `Expires` con el dominio definitivo y renovarlo antes de que caduque.
 - Instalar siempre con `npm ci`. Versiones fijadas (`.npmrc` → `save-exact`).
 - npm 11 bloquea los scripts de instalación salvo los aprobados en `allowScripts` (`esbuild`, `workerd`). Revisa cualquier petición nueva con `npm install-scripts ls`.
 - `npm run audit` forma parte de `build:produccion`.

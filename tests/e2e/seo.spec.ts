@@ -53,3 +53,25 @@ test('la portada declara un LocalBusiness', async ({ page }) => {
   const tipos = bloques.map((b) => JSON.parse(b)['@type']);
   expect(tipos).toContain('LocalBusiness');
 });
+
+test('seguridad: CSP por hashes, enlaces externos seguros y sin violaciones de CSP', async ({ page }) => {
+  const violaciones: string[] = [];
+  page.on('console', (m) => {
+    if (/Content Security Policy/i.test(m.text())) violaciones.push(m.text());
+  });
+  for (const ruta of rutasDelSitemap()) {
+    await page.goto(ruta, { waitUntil: 'networkidle' });
+    const csp = await page.locator('meta[http-equiv="content-security-policy" i]').getAttribute('content');
+    expect(csp, ruta).toBeTruthy();
+    const scriptSrc = csp!.split(';').map((d) => d.trim()).find((d) => d.startsWith('script-src'));
+    expect(scriptSrc, ruta).toBeTruthy();
+    expect(scriptSrc, ruta).not.toContain('unsafe-inline');
+
+    const rels = await page.locator('a[target="_blank"]').evaluateAll((as) => as.map((a) => a.getAttribute('rel') ?? ''));
+    for (const rel of rels) expect(rel, ruta).toContain('noopener');
+  }
+  // El mapa y el formulario ejercitan los scripts propios.
+  await page.goto('/contacto/?motivo=averia&equipo=autoclaves');
+  await page.getByRole('button', { name: 'Ver mapa' }).click();
+  expect(violaciones).toEqual([]);
+});

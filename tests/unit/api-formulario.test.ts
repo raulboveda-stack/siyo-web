@@ -128,3 +128,79 @@ describe('onRequestPost', () => {
     expect(res.headers.get('Location')).toContain('error=');
   });
 });
+
+describe('endurecimiento (Task 10)', () => {
+  function peticionCon(fd: FormData, cabeceras: Record<string, string>): Request {
+    return new Request('https://siyo.example/api/formulario', { method: 'POST', body: fd, headers: cabeceras });
+  }
+
+  it('rechaza un Origin de otro sitio (CSRF)', async () => {
+    const res = await onRequestPost({ request: peticionCon(formulario(), { Origin: 'https://evil.example' }), env });
+    expect(res.headers.get('Location')).toContain('error=validacion');
+    expect(llamadas).toHaveLength(0);
+  });
+
+  it('rechaza Sec-Fetch-Site cross-site', async () => {
+    const req = peticionCon(formulario(), { Origin: 'https://siyo.example', 'Sec-Fetch-Site': 'cross-site' });
+    const res = await onRequestPost({ request: req, env });
+    expect(res.headers.get('Location')).toContain('error=validacion');
+    expect(llamadas).toHaveLength(0);
+  });
+
+  it('rechaza peticiones de más de 6 MB antes de leerlas', async () => {
+    const req = peticionCon(formulario(), { Origin: 'https://siyo.example', 'Content-Length': String(7 * 1024 * 1024) });
+    const res = await onRequestPost({ request: req, env });
+    expect(res.headers.get('Location')).toContain('error=validacion');
+    expect(llamadas).toHaveLength(0);
+  });
+
+  it('elimina saltos de línea del asunto (inyección de cabeceras)', async () => {
+    await onRequestPost({ request: peticion(formulario({ clinica: 'Clínica\r\nBcc: x@y.z' })), env });
+    const asunto: string = llamadasResend()[0].body.subject;
+    expect(asunto).not.toMatch(/[\r\n]/);
+  });
+
+  it('rechaza un PDF disfrazado de JPEG (magic bytes)', async () => {
+    const pdf = new File([new TextEncoder().encode('%PDF-1.7 ...')], 'foto.jpg', { type: 'image/jpeg' });
+    const res = await onRequestPost({ request: peticion(formulario({}, [pdf])), env });
+    expect(res.headers.get('Location')).toContain('error=validacion');
+    expect(llamadasResend()).toHaveLength(0);
+  });
+
+  it('acepta PNG y WebP reales', async () => {
+    const png = new File([new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a])], 'a.png', { type: 'image/png' });
+    const webp = new File([new TextEncoder().encode('RIFF\0\0\0\0WEBPVP8 ')], 'b.webp', { type: 'image/webp' });
+    const res = await onRequestPost({ request: peticion(formulario({}, [png, webp])), env });
+    expect(res.headers.get('Location')).toBe('/gracias/?motivo=averia');
+  });
+
+  it('sanea el nombre de los adjuntos', async () => {
+    const jpeg = new File([new Uint8Array([0xff, 0xd8, 0xff, 0xe0])], '../../etc/pass wd<>.jpg', { type: 'image/jpeg' });
+    await onRequestPost({ request: peticion(formulario({}, [jpeg])), env });
+    const nombre: string = llamadasResend()[0].body.attachments[0].filename;
+    expect(nombre).toMatch(/^[\w.-]{1,60}$/);
+    expect(nombre).not.toContain('..');
+  });
+
+  it('Turnstile con hostname distinto se rechaza', async () => {
+    simularFetch({ turnstile: { success: true, hostname: 'otro.example' } });
+    const res = await onRequestPost({ request: peticion(formulario()), env });
+    expect(res.headers.get('Location')).toContain('error=turnstile');
+  });
+
+  it('las respuestas llevan Cache-Control: no-store', async () => {
+    const res = await onRequestPost({ request: peticion(formulario()), env });
+    expect(res.headers.get('Cache-Control')).toBe('no-store');
+  });
+
+  it('las llamadas externas tienen timeout', async () => {
+    const señales: (AbortSignal | undefined | null)[] = [];
+    vi.stubGlobal('fetch', vi.fn(async (url: string, init: RequestInit) => {
+      señales.push(init.signal);
+      return new Response(url.includes('turnstile') ? JSON.stringify({ success: true, hostname: 'siyo.example' }) : '{}');
+    }));
+    await onRequestPost({ request: peticion(formulario()), env });
+    expect(señales).toHaveLength(2);
+    expect(señales.every((s) => s instanceof AbortSignal)).toBe(true);
+  });
+});

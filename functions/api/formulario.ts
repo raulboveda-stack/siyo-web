@@ -5,6 +5,8 @@ export interface Env {
   RESEND_API_KEY: string;
   EMAIL_DESTINO: string;
   EMAIL_REMITENTE: string;
+  /** Opcional: hostname que debe devolver Turnstile (por defecto, el de la petición). */
+  TURNSTILE_HOSTNAME?: string;
 }
 
 interface Contexto {
@@ -16,9 +18,11 @@ type CodigoError = 'turnstile' | 'validacion' | 'envio';
 
 const TURNSTILE_URL = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
 const RESEND_URL = 'https://api.resend.com/emails';
+const TAMANO_MAXIMO = 6 * 1024 * 1024;
+const TIMEOUT_MS = 8000;
 
 function redirigir(ruta: string): Response {
-  return new Response(null, { status: 303, headers: { Location: ruta } });
+  return new Response(null, { status: 303, headers: { Location: ruta, 'Cache-Control': 'no-store' } });
 }
 
 function redirigirError(motivo: Motivo | null, codigo: CodigoError): Response {
@@ -32,6 +36,14 @@ function motivoSeguro(valor: unknown): Motivo | null {
   return valor === 'averia' || valor === 'presupuesto' ? valor : null;
 }
 
+/** Defensa CSRF: la petición tiene que venir de nuestro propio origen. */
+function mismoOrigen(request: Request): boolean {
+  if (request.headers.get('Sec-Fetch-Site') === 'cross-site') return false;
+  const origen = request.headers.get('Origin');
+  if (origen) return origen === new URL(request.url).origin;
+  return request.headers.get('Sec-Fetch-Site') === 'same-origin';
+}
+
 export function escaparHtml(texto: string): string {
   return texto
     .replace(/&/g, '&amp;')
@@ -39,6 +51,25 @@ export function escaparHtml(texto: string): string {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
+}
+
+/** Quita saltos de línea y caracteres de control: evita inyección de cabeceras de email. */
+export function enUnaLinea(texto: string): string {
+  return texto.replace(/[\u0000-\u001f\u007f]+/g, ' ').trim();
+}
+
+export function nombreArchivoSeguro(nombre: string, indice: number): string {
+  const limpio = nombre.replace(/[^\w.-]/g, '_').replace(/\.{2,}/g, '_').replace(/^[._]+/, '');
+  return (limpio || `foto-${indice + 1}`).slice(-60);
+}
+
+/** Comprueba la firma real del archivo; el tipo declarado por el navegador no es fiable. */
+export function esImagenReal(bytes: Uint8Array): boolean {
+  const empieza = (...firma: number[]) => firma.every((b, i) => bytes[i] === b);
+  const ascii = (desde: number, texto: string) => [...texto].every((c, i) => bytes[desde + i] === c.charCodeAt(0));
+  if (empieza(0xff, 0xd8, 0xff)) return true; // JPEG
+  if (empieza(0x89, 0x50, 0x4e, 0x47)) return true; // PNG
+  return ascii(0, 'RIFF') && ascii(8, 'WEBP'); // WebP
 }
 
 function aBase64(bytes: Uint8Array): string {
@@ -49,21 +80,28 @@ function aBase64(bytes: Uint8Array): string {
   return btoa(binario);
 }
 
-async function verificarTurnstile(token: string, ip: string | null, env: Env): Promise<boolean> {
+async function verificarTurnstile(token: string, request: Request, env: Env): Promise<boolean> {
   if (!env.TURNSTILE_SECRET || !token) return false;
   const res = await fetch(TURNSTILE_URL, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ secret: env.TURNSTILE_SECRET, response: token, remoteip: ip ?? undefined }),
+    body: JSON.stringify({
+      secret: env.TURNSTILE_SECRET,
+      response: token,
+      remoteip: request.headers.get('CF-Connecting-IP') ?? undefined,
+    }),
+    signal: AbortSignal.timeout(TIMEOUT_MS),
   });
   if (!res.ok) return false;
-  const datos = (await res.json()) as { success?: boolean };
-  return datos.success === true;
+  const datos = (await res.json()) as { success?: boolean; hostname?: string };
+  const esperado = env.TURNSTILE_HOSTNAME || new URL(request.url).hostname;
+  return datos.success === true && datos.hostname === esperado;
 }
 
 function construirEmail(d: DatosFormulario): { asunto: string; html: string } {
-  const asunto =
-    d.motivo === 'averia' ? `[Avería] ${d.clinica} – ${d.tipoEquipo}` : `[Presupuesto] ${d.clinica}`;
+  const asunto = enUnaLinea(
+    d.motivo === 'averia' ? `[Avería] ${d.clinica} – ${d.tipoEquipo}` : `[Presupuesto] ${d.clinica}`,
+  );
   const filas: [string, string | undefined][] = [
     ['Motivo', d.motivo === 'averia' ? 'Avería' : 'Presupuesto'],
     ['Clínica', d.clinica],
@@ -86,6 +124,9 @@ function construirEmail(d: DatosFormulario): { asunto: string; html: string } {
 export async function onRequestPost({ request, env }: Contexto): Promise<Response> {
   let motivo: Motivo | null = null;
   try {
+    if (!mismoOrigen(request)) return redirigirError(null, 'validacion');
+    if (Number(request.headers.get('Content-Length') ?? 0) > TAMANO_MAXIMO) return redirigirError(null, 'validacion');
+
     const fd = await request.formData();
     const texto = (k: string) => {
       const v = fd.get(k);
@@ -95,13 +136,13 @@ export async function onRequestPost({ request, env }: Contexto): Promise<Respons
 
     const datos: DatosFormulario = {
       motivo: texto('motivo') as Motivo,
-      clinica: texto('clinica'),
-      contacto: texto('contacto'),
-      telefono: texto('telefono'),
-      email: texto('email'),
-      poblacion: texto('poblacion'),
-      tipoEquipo: texto('tipoEquipo') || undefined,
-      marcaModelo: texto('marcaModelo') || undefined,
+      clinica: enUnaLinea(texto('clinica')),
+      contacto: enUnaLinea(texto('contacto')),
+      telefono: enUnaLinea(texto('telefono')),
+      email: enUnaLinea(texto('email')),
+      poblacion: enUnaLinea(texto('poblacion')),
+      tipoEquipo: enUnaLinea(texto('tipoEquipo')) || undefined,
+      marcaModelo: enUnaLinea(texto('marcaModelo')) || undefined,
       mensaje: texto('mensaje'),
       urgencia: (texto('urgencia') || undefined) as DatosFormulario['urgencia'],
       consentimiento: texto('consentimiento') === 'si',
@@ -113,16 +154,20 @@ export async function onRequestPost({ request, env }: Contexto): Promise<Respons
 
     const fotos = fd.getAll('fotos').filter((f): f is File => typeof f !== 'string' && f.size > 0);
 
-    const humano = await verificarTurnstile(texto('cf-turnstile-response'), request.headers.get('CF-Connecting-IP'), env);
+    const humano = await verificarTurnstile(texto('cf-turnstile-response'), request, env);
     if (!humano) return redirigirError(motivo, 'turnstile');
 
     const { ok } = validarFormulario(datos, fotos);
     if (!ok || !motivo) return redirigirError(motivo, 'validacion');
 
+    const adjuntos: { filename: string; content: string }[] = [];
+    for (const [i, foto] of fotos.entries()) {
+      const bytes = new Uint8Array(await foto.arrayBuffer());
+      if (!esImagenReal(bytes)) return redirigirError(motivo, 'validacion');
+      adjuntos.push({ filename: nombreArchivoSeguro(foto.name, i), content: aBase64(bytes) });
+    }
+
     const { asunto, html } = construirEmail(datos);
-    const attachments = await Promise.all(
-      fotos.map(async (f) => ({ filename: f.name, content: aBase64(new Uint8Array(await f.arrayBuffer())) })),
-    );
     const envio = await fetch(RESEND_URL, {
       method: 'POST',
       headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
@@ -132,8 +177,9 @@ export async function onRequestPost({ request, env }: Contexto): Promise<Respons
         reply_to: datos.email,
         subject: asunto,
         html,
-        ...(attachments.length ? { attachments } : {}),
+        ...(adjuntos.length ? { attachments: adjuntos } : {}),
       }),
+      signal: AbortSignal.timeout(TIMEOUT_MS),
     });
     if (!envio.ok) return redirigirError(motivo, 'envio');
 
