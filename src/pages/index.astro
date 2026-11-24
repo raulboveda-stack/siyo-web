@@ -7,6 +7,8 @@ import ZonaServicio from '../components/ZonaServicio.astro';
 import { obtenerEmpresa } from '../lib/empresa';
 import { localBusinessJsonLd } from '../lib/schema';
 import { tiposEquipoOrdenados } from '../lib/contenido';
+import FotoConCredito from '../components/FotoConCredito.astro';
+import fotoVenta from '../assets/fotos/gabinete-lupas.jpg';
 
 const empresa = await obtenerEmpresa();
 const tipos = await tiposEquipoOrdenados();
@@ -33,12 +35,20 @@ const site = Astro.site!.href;
 
   <section class="seccion seccion--oscura">
     <div class="contenedor venta">
+      <FotoConCredito
+        data-foto-venta
+        src={fotoVenta}
+        alt="Gabinete dental moderno con sillón y unidad de tratamiento"
+        credito="Daniel Frank / Pexels"
+        creditoUrl="https://www.pexels.com/photo/305565/"
+        sizes="(max-width: 767px) 100vw, 45vw"
+      />
       <div>
         <p class="etiqueta etiqueta--clara">Venta de equipos</p>
         <h2>¿Vas a abrir o renovar tu clínica?</h2>
         <p>Te asesoramos para elegir el equipo adecuado, te preparamos un presupuesto a medida y nos encargamos de la instalación y del mantenimiento posterior.</p>
+        <a class="boton boton--primario boton--claro" href="/contacto/?motivo=presupuesto">Pedir presupuesto</a>
       </div>
-      <a class="boton boton--primario boton--claro" href="/contacto/?motivo=presupuesto">Pedir presupuesto</a>
     </div>
   </section>
 
@@ -52,9 +62,10 @@ const site = Astro.site!.href;
   .cabeza-seccion a { font-weight: 700; }
   .seccion--oscura { background: var(--color-verde); color: var(--color-blanco); }
   .etiqueta--clara { color: var(--color-salvia); }
-  .venta { display: grid; gap: 2rem; grid-template-columns: 2fr 1fr; align-items: center; }
-  .venta p:last-child { max-width: 60ch; }
-  .boton--claro { background: var(--color-blanco); color: var(--color-verde); border-color: var(--color-blanco); justify-self: end; }
+  .venta { display: grid; gap: clamp(2rem, 5vw, 4rem); grid-template-columns: 1fr 1fr; align-items: center; }
+  .venta :global(.foto) { aspect-ratio: 16 / 10; }
+  .venta p { max-width: 60ch; margin-bottom: 1.6rem; }
+  .boton--claro { background: var(--color-blanco); color: var(--color-verde); border-color: var(--color-blanco); }
   .boton--claro:hover { background: var(--color-salvia); color: var(--color-verde); border-color: var(--color-salvia); }
-  @media (max-width: 767px) { .venta { grid-template-columns: 1fr; } .boton--claro { justify-self: stretch; } }
+  @media (max-width: 767px) { .venta { grid-template-columns: 1fr; } .boton--claro { width: 100%; } }
 </style>

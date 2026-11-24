@@ -103,3 +103,13 @@ Referencias: OWASP Top 10:2025 (A02 configuración, A03 cadena de suministro, A0
 - Instalar siempre con `npm ci`. Versiones fijadas (`.npmrc` → `save-exact`).
 - npm 11 bloquea los scripts de instalación salvo los aprobados en `allowScripts` (`esbuild`, `workerd`). Revisa cualquier petición nueva con `npm install-scripts ls`.
 - `npm run audit` forma parte de `build:produccion`.
+
+## Créditos de imágenes
+
+| Archivo | Autor | Licencia |
+|---|---|---|
+| `src/assets/fotos/gabinete-sillon-azul.jpg` | [Ozkan Guner / Unsplash](https://unsplash.com/photos/a-dental-room-with-a-blue-chair-and-dental-equipment-AQG6C_xYEpA) | Unsplash License (uso comercial libre) |
+| `src/assets/fotos/gabinete-lupas.jpg` | [Daniel Frank / Pexels](https://www.pexels.com/photo/305565/) | Pexels License (uso comercial libre) |
+
+Son imágenes de ambiente provisionales: la prioridad es sustituirlas por fotos reales del trabajo de SIYO.
+Para añadir foto a un tipo de equipo, rellena el bloque `foto:` del Markdown en `src/content/tipos-equipo/`.

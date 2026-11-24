@@ -27,15 +27,24 @@ const empresa = defineCollection({
 
 const tiposEquipo = defineCollection({
   loader: glob({ pattern: '*.md', base: './src/content/tipos-equipo' }),
-  schema: z.object({
-    titulo: z.string(),
-    resumen: z.string(),
-    seoTitulo: z.string().max(70),
-    seoDescripcion: z.string().max(170),
-    icono: z.enum(['sillon', 'autoclave', 'rayos', 'compresor', 'aspiracion', 'turbina']),
-    orden: z.number().int(),
-    provisional: z.boolean().default(false),
-  }),
+  schema: ({ image }) =>
+    z.object({
+      titulo: z.string(),
+      resumen: z.string(),
+      seoTitulo: z.string().max(70),
+      seoDescripcion: z.string().max(170),
+      icono: z.enum(['sillon', 'autoclave', 'rayos', 'compresor', 'aspiracion', 'turbina']),
+      orden: z.number().int(),
+      provisional: z.boolean().default(false),
+      foto: z
+        .object({
+          src: image(),
+          alt: z.string(),
+          credito: z.string().optional(),
+          creditoUrl: z.string().url().optional(),
+        })
+        .optional(),
+    }),
 });
 
 const resenas = defineCollection({

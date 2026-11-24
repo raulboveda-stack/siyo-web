@@ -1,0 +1,53 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+  src: ImageMetadata;
+  alt: string;
+  credito?: string;
+  creditoUrl?: string;
+  anchos?: number[];
+  sizes?: string;
+  prioritaria?: boolean;
+  [atributo: `data-${string}`]: unknown;
+}
+const {
+  src,
+  alt,
+  credito,
+  creditoUrl,
+  anchos = [480, 800, 1200, 1600],
+  sizes = '(max-width: 767px) 100vw, 50vw',
+  prioritaria = false,
+  ...resto
+} = Astro.props;
+---
+<figure class="foto" {...resto}>
+  <Image
+    src={src}
+    alt={alt}
+    widths={anchos}
+    sizes={sizes}
+    format="webp"
+    quality={72}
+    loading={prioritaria ? 'eager' : 'lazy'}
+    fetchpriority={prioritaria ? 'high' : 'auto'}
+  />
+  {credito && (
+    <figcaption>
+      Foto: {creditoUrl ? <a href={creditoUrl} target="_blank" rel="noopener noreferrer">{credito}</a> : credito}
+    </figcaption>
+  )}
+</figure>
+
+<style>
+  .foto { margin: 0; position: relative; border-radius: var(--radio); overflow: hidden; }
+  .foto img { width: 100%; height: 100%; object-fit: cover; }
+  figcaption {
+    position: absolute; right: 0.6rem; bottom: 0.6rem;
+    font-size: 0.72rem; padding: 0.15rem 0.55rem; border-radius: var(--radio-pill);
+    background: rgb(0 0 0 / 0.55); color: #fff;
+  }
+  figcaption a { color: inherit; }
+</style>
