@@ -1,0 +1,40 @@
+---
+import { enlaceTel, enlaceWhatsApp } from '../lib/telefono';
+import type { Empresa } from '../lib/tipos';
+
+interface Props {
+  empresa: Empresa;
+  mensajeWhatsApp?: string;
+}
+const { empresa, mensajeWhatsApp = 'Hola, os escribo desde la web de SIYO Dental.' } = Astro.props;
+---
+<div class="barra" data-barra-movil>
+  <a class="barra__boton" href={enlaceTel(empresa.telefono)}>
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg>
+    Llamar
+  </a>
+  <a class="barra__boton barra__boton--wa" href={enlaceWhatsApp(empresa.whatsapp, mensajeWhatsApp)} target="_blank" rel="noopener noreferrer">
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.2-.3.3-.1.6.1.3.6 1.1 1.4 1.8 1 .9 1.8 1.1 2 1.3.3.1.4.1.6-.1l.8-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.4z"/></svg>
+    WhatsApp
+  </a>
+</div>
+
+<style>
+  .barra { display: none; }
+  @media (max-width: 767px) {
+    :global(:root) { --alto-barra-movil: 64px; }
+    .barra {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;
+      position: fixed; inset: auto 0 0 0; z-index: 30;
+      height: var(--alto-barra-movil); padding: 0.5rem;
+      background: var(--color-blanco); border-top: 1px solid var(--color-borde);
+      box-shadow: 0 -6px 20px -10px rgb(0 0 0 / 0.2);
+    }
+    .barra__boton {
+      display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+      border-radius: var(--radio-pill); font-weight: 700; text-decoration: none;
+      background: var(--color-verde); color: var(--color-blanco);
+    }
+    .barra__boton--wa { background: var(--color-salvia); color: var(--color-verde); }
+  }
+</style>

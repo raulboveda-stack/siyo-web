@@ -1,0 +1,24 @@
+[
+  {
+    "id": "siyo",
+    "nombre": "SIYO Dental",
+    "telefono": "646 49 10 28",
+    "whatsapp": "646 49 10 28",
+    "email": "info@ejemplo.invalid",
+    "direccion": {
+      "calle": "C. Sta. Isabel, 4",
+      "cp": "26002",
+      "localidad": "Logroño",
+      "provincia": "La Rioja"
+    },
+    "mostrarDireccion": true,
+    "horario": [
+      { "dias": "Lunes a viernes", "horas": "[Horario pendiente de confirmar]" }
+    ],
+    "zonaServicio": ["Logroño", "La Rioja"],
+    "marcas": [],
+    "instagram": "https://www.instagram.com/siyo_dental/",
+    "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=Siyo+dental+Logro%C3%B1o",
+    "provisional": ["whatsapp", "email", "horario", "marcas"]
+  }
+]

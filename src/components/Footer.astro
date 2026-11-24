@@ -1,13 +1,26 @@
 ---
+import { enlaceTel, formatoVisible } from '../lib/telefono';
+import type { Empresa } from '../lib/tipos';
+
+interface Props {
+  empresa: Empresa;
+}
+const { empresa } = Astro.props;
 const anio = new Date().getFullYear();
 ---
 <footer class="pie">
   <div class="contenedor pie__rejilla">
     <div>
-      <p class="pie__marca">SIYO Dental</p>
+      <p class="pie__marca">{empresa.nombre}</p>
       <p>Servicio técnico y equipamiento dental en La Rioja.</p>
     </div>
-    <slot />
+    <address class="pie__contacto">
+      {empresa.mostrarDireccion && (
+        <p>{empresa.direccion.calle}<br />{empresa.direccion.cp} {empresa.direccion.localidad}, {empresa.direccion.provincia}</p>
+      )}
+      <p><a href={enlaceTel(empresa.telefono)}>{formatoVisible(empresa.telefono)}</a></p>
+      <p><a href={empresa.instagram} target="_blank" rel="noopener noreferrer">Instagram</a></p>
+    </address>
     <nav aria-label="Legal">
       <ul class="pie__legal">
         <li><a href="/aviso-legal/">Aviso legal</a></li>
@@ -16,14 +29,16 @@ const anio = new Date().getFullYear();
       </ul>
     </nav>
   </div>
-  <p class="contenedor pie__copy">© {anio} SIYO Dental</p>
+  <p class="contenedor pie__copy">© {anio} {empresa.nombre}</p>
 </footer>
 
 <style>
   .pie { background: var(--color-antracita); color: #e8ece8; padding-block: 3rem 1.5rem; }
-  .pie :global(a) { color: #e8ece8; }
+  .pie a { color: #e8ece8; }
   .pie__rejilla { display: grid; gap: 2rem; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
   .pie__marca { font-weight: 800; font-size: 1.2rem; margin-bottom: 0.3rem; }
+  .pie__contacto { font-style: normal; }
+  .pie__contacto p { margin-bottom: 0.4rem; }
   .pie__legal { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.4rem; }
   .pie__copy { margin-top: 2rem; font-size: 0.85rem; opacity: 0.75; }
 </style>

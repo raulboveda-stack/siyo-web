@@ -2,14 +2,19 @@
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import BarraContactoMovil from '../components/BarraContactoMovil.astro';
+import { obtenerEmpresa } from '../lib/empresa';
+import { enlaceTel, formatoVisible } from '../lib/telefono';
 
 export interface Props {
   titulo: string;
   descripcion: string;
   rutaCanonica: string;
   jsonLd?: object[];
+  mensajeWhatsApp?: string;
 }
-const { titulo, descripcion } = Astro.props;
+const { titulo, descripcion, mensajeWhatsApp } = Astro.props;
+const empresa = await obtenerEmpresa();
 ---
 <!doctype html>
 <html lang="es">
@@ -23,10 +28,20 @@ const { titulo, descripcion } = Astro.props;
   </head>
   <body>
     <a class="sr-only" href="#contenido">Saltar al contenido</a>
-    <Header />
+    <Header>
+      <a slot="accion" class="boton boton--primario cabecera__tel" href={enlaceTel(empresa.telefono)}>
+        {formatoVisible(empresa.telefono)}
+      </a>
+    </Header>
     <main id="contenido">
       <slot />
     </main>
-    <Footer />
+    <Footer empresa={empresa} />
+    <BarraContactoMovil empresa={empresa} mensajeWhatsApp={mensajeWhatsApp} />
   </body>
 </html>
+
+<style>
+  .cabecera__tel { padding: 0.6rem 1.1rem; font-size: 0.95rem; }
+  @media (max-width: 767px) { .cabecera__tel { display: none; } }
+</style>
