@@ -17,6 +17,7 @@ export interface Props {
 }
 const { titulo, descripcion, rutaCanonica, jsonLd, mensajeWhatsApp, noIndex } = Astro.props;
 const empresa = await obtenerEmpresa();
+const tokenAnalitica = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN as string | undefined;
 ---
 <!doctype html>
 <html lang="es">
@@ -26,6 +27,9 @@ const empresa = await obtenerEmpresa();
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <Seo titulo={titulo} descripcion={descripcion} rutaCanonica={rutaCanonica} jsonLd={jsonLd} noIndex={noIndex} />
     <slot name="head" />
+    {tokenAnalitica && (
+      <script is:inline defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: tokenAnalitica })}></script>
+    )}
   </head>
   <body>
     <a class="sr-only" href="#contenido">Saltar al contenido</a>
