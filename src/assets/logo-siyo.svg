@@ -1,7 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 64" role="img" aria-label="SIYO Dental">
-  <!-- provisional: redibujo a partir del Instagram; sustituir por el logo vectorial oficial -->
-  <rect x="3" y="3" width="154" height="44" rx="12" fill="none" stroke="#3a3d40" stroke-width="3"/>
-  <text x="80" y="36" text-anchor="middle" font-family="Manrope, system-ui, sans-serif" font-size="30" font-weight="500" letter-spacing="6" fill="#3a3d40">siyo</text>
-  <path d="M68 47 L80 60 L96 44" fill="none" stroke="#5fa56f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-  <text x="152" y="61" text-anchor="end" font-family="Manrope, system-ui, sans-serif" font-size="9" fill="#3a3d40">dental</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="4 8 627 334" role="img" aria-label="SIYO Dental">
+  <!-- Logo compacto (sin lema). Redibujo vectorial a partir de la tarjeta de SIYO; sustituir por el original del diseñador cuando llegue. -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="8">
+    <path d="M276 265 H577 A48 48 0 0 0 625 217 V63 A48 48 0 0 0 577 15 H58 A48 48 0 0 0 10 63 V217 A48 48 0 0 0 58 265 H147" stroke="#1d1d1b"/>
+    <path d="M158 106 C146 90 118 86 98 88 C74 91 68 110 80 121 C88 128 104 130 122 133 C146 137 162 143 162 157 C162 172 140 176 116 175 C96 174 80 170 70 158" stroke="#1d1d1b"/>
+    <path d="M233 100 V173" stroke="#1d1d1b"/>
+    <ellipse cx="490" cy="131" rx="62" ry="43" stroke="#1d1d1b"/>
+    <path d="M283 92 L338 176" stroke="#7fbf86"/>
+    <path d="M400 90 L343 186 C333 203 318 210 296 212 C268 214 246 214 228 228 L148 336" stroke="#7fbf86"/>
+    <path d="M205 258 L274 336" stroke="#7fbf86"/>
+  </g>
+  <circle cx="235" cy="70" r="8" fill="#1d1d1b"/>
+  <text x="604" y="244" text-anchor="end" font-family="'Dancing Script', 'Segoe Script', cursive" font-size="30" fill="#1d1d1b">dental</text>
 </svg>

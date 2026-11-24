@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -78 640 430" role="img" aria-label="SIYO Dental · Reparación de equipos y aparatología dental">
+  <!-- Redibujo vectorial del logo de SIYO a partir de su tarjeta (1024 px). Pendiente de validar con SIYO. PROVISIONAL hasta tener el original del diseñador. -->
+  <text x="320" y="-42" text-anchor="middle" textLength="600" lengthAdjust="spacingAndGlyphs"
+        font-family="'Manrope Variable', Manrope, 'Segoe UI', sans-serif" font-size="21" font-weight="500" fill="#1d1d1b">REPARACIÓN DE EQUIPOS Y APARATOLOGÍA DENTAL</text>
+
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <!-- marco con hueco abajo por donde pasa la raíz -->
+    <path d="M276 265 H577 A48 48 0 0 0 625 217 V63 A48 48 0 0 0 577 15 H58 A48 48 0 0 0 10 63 V217 A48 48 0 0 0 58 265 H147" stroke="#1d1d1b" stroke-width="7"/>
+
+    <!-- s -->
+    <path d="M158 106 C146 90 118 86 98 88 C74 91 68 110 80 121 C88 128 104 130 122 133 C146 137 162 143 162 157 C162 172 140 176 116 175 C96 174 80 170 70 158" stroke="#1d1d1b" stroke-width="7"/>
+    <!-- i -->
+    <path d="M233 100 V173" stroke="#1d1d1b" stroke-width="7"/>
+    <!-- o -->
+    <ellipse cx="490" cy="131" rx="62" ry="43" stroke="#1d1d1b" stroke-width="7"/>
+
+    <!-- y + raíz (verde) -->
+    <path d="M283 92 L338 176" stroke="#9fcf9f" stroke-width="7"/>
+    <path d="M400 90 L343 186 C333 203 318 210 296 212 C268 214 246 214 228 228 L148 336" stroke="#9fcf9f" stroke-width="7"/>
+    <path d="M205 258 L274 336" stroke="#9fcf9f" stroke-width="7"/>
+  </g>
+  <circle cx="235" cy="70" r="7" fill="#1d1d1b"/>
+
+  <text x="604" y="244" text-anchor="end" font-family="'Dancing Script', 'Segoe Script', cursive" font-size="27" fill="#1d1d1b">dental</text>
+</svg>
