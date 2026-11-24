@@ -1,0 +1,41 @@
+---
+import Base from '../layouts/Base.astro';
+import ZonaServicio from '../components/ZonaServicio.astro';
+import { obtenerEmpresa } from '../lib/empresa';
+import { breadcrumbJsonLd } from '../lib/schema';
+
+// PROVISIONAL: texto pendiente de revisión por SIYO (historia, equipo, años de experiencia)
+const empresa = await obtenerEmpresa();
+const site = Astro.site!.href;
+const valores = [
+  { titulo: 'Técnicos de verdad', texto: 'Abrimos los equipos, diagnosticamos y reparamos. No somos solo intermediarios.' },
+  { titulo: 'Cerca de ti', texto: 'Estamos en Logroño: llegamos rápido a tu clínica y conocemos el día a día de las consultas de la zona.' },
+  { titulo: 'Claridad', texto: 'Presupuesto antes de intervenir y plazos explicados sin letra pequeña.' },
+];
+---
+<Base
+  titulo="Sobre SIYO Dental | Técnicos de equipos dentales en Logroño"
+  descripcion="SIYO Dental es una empresa riojana de servicio técnico, reparación y venta de equipos y aparatología dental. Conoce cómo trabajamos."
+  rutaCanonica="/sobre-siyo/"
+  jsonLd={[breadcrumbJsonLd([{ nombre: 'Inicio', ruta: '/' }, { nombre: 'Sobre SIYO', ruta: '/sobre-siyo/' }], site)]}
+>
+  <section class="seccion contenedor">
+    <p class="etiqueta">Sobre SIYO</p>
+    <h1>Técnicos de equipos dentales en La Rioja</h1>
+    <p class="intro">
+      SIYO Dental es una empresa riojana dedicada al servicio técnico, la reparación y la venta de equipos y
+      aparatología dental. Trabajamos con clínicas y laboratorios para que sus equipos funcionen cuando los necesitan.
+    </p>
+    <ul class="valores">
+      {valores.map((v) => <li><h2>{v.titulo}</h2><p>{v.texto}</p></li>)}
+    </ul>
+  </section>
+  <ZonaServicio empresa={empresa} />
+</Base>
+
+<style>
+  .intro { font-size: 1.15rem; max-width: 65ch; }
+  .valores { list-style: none; padding: 0; margin: 2.5rem 0 0; display: grid; gap: 1.2rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
+  .valores li { border-top: 4px solid var(--color-verde); padding-top: 1rem; }
+  .valores h2 { font-size: 1.25rem; }
+</style>

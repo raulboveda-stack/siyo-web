@@ -1,0 +1,38 @@
+---
+import Base from '../layouts/Base.astro';
+import DatosContacto from '../components/DatosContacto.astro';
+import Mapa from '../components/Mapa.astro';
+import { obtenerEmpresa } from '../lib/empresa';
+import { breadcrumbJsonLd } from '../lib/schema';
+
+const empresa = await obtenerEmpresa();
+const site = Astro.site!.href;
+const d = empresa.direccion;
+const direccionCompleta = `${d.calle}, ${d.cp} ${d.localidad}, ${d.provincia}`;
+---
+<Base
+  titulo="Contacto y presupuestos | SIYO Dental Logroño"
+  descripcion="Cuéntanos tu avería o pide presupuesto de equipos dentales. Teléfono, WhatsApp y formulario. SIYO Dental, Logroño (La Rioja)."
+  rutaCanonica="/contacto/"
+  jsonLd={[breadcrumbJsonLd([{ nombre: 'Inicio', ruta: '/' }, { nombre: 'Contacto', ruta: '/contacto/' }], site)]}
+>
+  <section class="seccion contenedor contacto">
+    <div>
+      <p class="etiqueta">Contacto</p>
+      <h1>¿En qué podemos ayudarte?</h1>
+      <p class="intro">Cuéntanos tu avería o lo que necesitas para tu clínica y te respondemos lo antes posible.</p>
+      <div id="formulario"><slot name="formulario" /></div>
+    </div>
+    <aside class="contacto__lateral">
+      <DatosContacto empresa={empresa} />
+      {empresa.mostrarDireccion && <Mapa direccion={direccionCompleta} googleMapsUrl={empresa.googleMapsUrl} />}
+    </aside>
+  </section>
+</Base>
+
+<style>
+  .contacto { display: grid; gap: 3rem; grid-template-columns: 1.4fr 1fr; align-items: start; }
+  .intro { font-size: 1.1rem; max-width: 55ch; }
+  .contacto__lateral { display: grid; gap: 1.8rem; background: var(--color-salvia); border-radius: var(--radio); padding: 1.8rem; position: sticky; top: 96px; }
+  @media (max-width: 900px) { .contacto { grid-template-columns: 1fr; } .contacto__lateral { position: static; } }
+</style>

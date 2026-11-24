@@ -48,4 +48,14 @@ const resenas = defineCollection({
   }),
 });
 
-export const collections = { empresa, tiposEquipo, resenas };
+const legales = defineCollection({
+  loader: glob({ pattern: '*.md', base: './src/content/legales' }),
+  schema: z.object({
+    titulo: z.string(),
+    descripcion: z.string().max(170),
+    orden: z.number().int(),
+    provisional: z.boolean().default(false),
+  }),
+});
+
+export const collections = { empresa, tiposEquipo, resenas, legales };

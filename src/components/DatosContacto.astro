@@ -1,0 +1,36 @@
+---
+import { enlaceTel, enlaceWhatsApp, formatoVisible } from '../lib/telefono';
+import type { Empresa } from '../lib/tipos';
+
+interface Props {
+  empresa: Empresa;
+}
+const { empresa } = Astro.props;
+---
+<dl class="datos" data-datos-contacto>
+  <div>
+    <dt>Teléfono</dt>
+    <dd><a href={enlaceTel(empresa.telefono)}>{formatoVisible(empresa.telefono)}</a></dd>
+  </div>
+  <div>
+    <dt>WhatsApp</dt>
+    <dd><a href={enlaceWhatsApp(empresa.whatsapp, 'Hola, os escribo desde la web de SIYO Dental.')} target="_blank" rel="noopener noreferrer">Escríbenos</a></dd>
+  </div>
+  {empresa.mostrarDireccion && (
+    <div>
+      <dt>Dirección</dt>
+      <dd>{empresa.direccion.calle}<br />{empresa.direccion.cp} {empresa.direccion.localidad} ({empresa.direccion.provincia})</dd>
+    </div>
+  )}
+  <div>
+    <dt>Horario</dt>
+    <dd>{empresa.horario.map((h) => <span class="horario">{h.dias}: {h.horas}</span>)}</dd>
+  </div>
+</dl>
+
+<style>
+  .datos { display: grid; gap: 1.1rem; margin: 0; }
+  dt { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.1em; font-weight: 700; color: var(--color-verde); }
+  dd { margin: 0.2rem 0 0; font-weight: 600; }
+  .horario { display: block; }
+</style>

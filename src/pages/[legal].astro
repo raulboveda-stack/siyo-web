@@ -1,0 +1,23 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+
+export async function getStaticPaths() {
+  const legales = await getCollection('legales');
+  return legales.map((doc) => ({ params: { legal: doc.id }, props: { doc } }));
+}
+
+const { doc } = Astro.props;
+const { Content } = await render(doc);
+---
+<Base titulo={`${doc.data.titulo} | SIYO Dental`} descripcion={doc.data.descripcion} rutaCanonica={`/${doc.id}/`}>
+  <article class="seccion contenedor prosa">
+    <h1>{doc.data.titulo}</h1>
+    <Content />
+  </article>
+</Base>
+
+<style>
+  .prosa { max-width: 75ch; }
+  .prosa :global(h2) { font-size: 1.35rem; margin-top: 1.8em; }
+</style>

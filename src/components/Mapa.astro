@@ -1,0 +1,34 @@
+---
+interface Props {
+  direccion: string;
+  googleMapsUrl: string;
+}
+const { direccion, googleMapsUrl } = Astro.props;
+const embed = `https://www.google.com/maps?q=${encodeURIComponent(direccion)}&output=embed`;
+---
+<div class="mapa" data-mapa data-src={embed}>
+  <div class="mapa__aviso">
+    <p>Al cargar el mapa, Google recibirá tu dirección IP y podrá usar cookies.</p>
+    <button type="button" class="boton boton--primario" data-mapa-cargar>Ver mapa</button>
+    <a href={googleMapsUrl} target="_blank" rel="noopener noreferrer">Abrir en Google Maps</a>
+  </div>
+</div>
+
+<script>
+  for (const mapa of document.querySelectorAll<HTMLElement>('[data-mapa]')) {
+    mapa.querySelector('[data-mapa-cargar]')?.addEventListener('click', () => {
+      const iframe = document.createElement('iframe');
+      iframe.src = mapa.dataset.src ?? '';
+      iframe.title = 'Mapa de ubicación de SIYO Dental';
+      iframe.loading = 'lazy';
+      iframe.referrerPolicy = 'no-referrer-when-downgrade';
+      mapa.replaceChildren(iframe);
+    });
+  }
+</script>
+
+<style>
+  .mapa { aspect-ratio: 4 / 3; border-radius: var(--radio); overflow: hidden; background: var(--color-salvia); display: grid; place-items: center; }
+  .mapa__aviso { display: grid; gap: 0.8rem; justify-items: center; text-align: center; padding: 1.5rem; max-width: 34ch; }
+  .mapa :global(iframe) { width: 100%; height: 100%; border: 0; }
+</style>
