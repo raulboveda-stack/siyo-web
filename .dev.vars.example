@@ -1,0 +1,6 @@
+# Copia a .dev.vars para desarrollo local (no se commitea)
+# Claves de prueba de Turnstile: siempre pasan
+TURNSTILE_SECRET=1x0000000000000000000000000000000AA
+RESEND_API_KEY=
+EMAIL_DESTINO=
+EMAIL_REMITENTE=
