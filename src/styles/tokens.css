@@ -1,0 +1,19 @@
+:root {
+  --color-salvia: #e3efe3;
+  --color-antracita: #3a3d40;
+  --color-blanco: #ffffff;
+  --color-verde: #1f4d3a;
+  --color-verde-hover: #173a2c;
+  --color-verde-claro: #5fa56f;
+  --color-borde: #cfdccf;
+
+  --fuente: 'Manrope Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --radio: 14px;
+  --radio-pill: 999px;
+  --sombra: 0 10px 30px -12px rgb(31 77 58 / 0.25);
+
+  --ancho-max: 1180px;
+  --espacio-seccion: clamp(3.5rem, 8vw, 6.5rem);
+  --alto-barra-movil: 0px;
+}

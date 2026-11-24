@@ -1,0 +1,39 @@
+---
+import logo from '../assets/logo-siyo.svg?raw';
+
+const enlaces = [
+  { href: '/servicio-tecnico/', texto: 'Servicio técnico' },
+  { href: '/sobre-siyo/', texto: 'Sobre SIYO' },
+  { href: '/contacto/', texto: 'Contacto' },
+];
+const actual = Astro.url.pathname;
+---
+<header class="cabecera">
+  <div class="contenedor cabecera__fila">
+    <a href="/" class="cabecera__logo" aria-label="SIYO Dental, inicio" set:html={logo} />
+    <nav aria-label="Principal">
+      <ul class="cabecera__menu">
+        {enlaces.map((e) => (
+          <li><a href={e.href} aria-current={actual.startsWith(e.href) ? 'page' : undefined}>{e.texto}</a></li>
+        ))}
+      </ul>
+    </nav>
+    <slot name="accion" />
+  </div>
+</header>
+
+<style>
+  .cabecera { position: sticky; top: 0; z-index: 20; background: rgb(255 255 255 / 0.94); backdrop-filter: blur(10px); border-bottom: 1px solid var(--color-borde); }
+  .cabecera__fila { display: flex; align-items: center; gap: 1.5rem; min-height: 72px; }
+  .cabecera__logo { width: 110px; flex-shrink: 0; }
+  nav { margin-left: auto; }
+  .cabecera__menu { display: flex; gap: clamp(0.8rem, 2.5vw, 2rem); list-style: none; margin: 0; padding: 0; }
+  .cabecera__menu a { color: var(--color-antracita); text-decoration: none; font-weight: 600; font-size: 0.95rem; }
+  .cabecera__menu a:hover, .cabecera__menu a[aria-current='page'] { color: var(--color-verde); }
+  @media (max-width: 767px) {
+    .cabecera__fila { flex-wrap: wrap; gap: 0.25rem 1rem; padding-block: 0.6rem; }
+    .cabecera__logo { width: 92px; }
+    nav { margin-left: 0; width: 100%; overflow-x: auto; }
+    .cabecera__menu { gap: 1.2rem; font-size: 0.9rem; }
+  }
+</style>

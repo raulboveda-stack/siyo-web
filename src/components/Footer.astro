@@ -1,0 +1,29 @@
+---
+const anio = new Date().getFullYear();
+---
+<footer class="pie">
+  <div class="contenedor pie__rejilla">
+    <div>
+      <p class="pie__marca">SIYO Dental</p>
+      <p>Servicio técnico y equipamiento dental en La Rioja.</p>
+    </div>
+    <slot />
+    <nav aria-label="Legal">
+      <ul class="pie__legal">
+        <li><a href="/aviso-legal/">Aviso legal</a></li>
+        <li><a href="/privacidad/">Privacidad</a></li>
+        <li><a href="/cookies/">Cookies</a></li>
+      </ul>
+    </nav>
+  </div>
+  <p class="contenedor pie__copy">© {anio} SIYO Dental</p>
+</footer>
+
+<style>
+  .pie { background: var(--color-antracita); color: #e8ece8; padding-block: 3rem 1.5rem; }
+  .pie :global(a) { color: #e8ece8; }
+  .pie__rejilla { display: grid; gap: 2rem; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+  .pie__marca { font-weight: 800; font-size: 1.2rem; margin-bottom: 0.3rem; }
+  .pie__legal { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.4rem; }
+  .pie__copy { margin-top: 2rem; font-size: 0.85rem; opacity: 0.75; }
+</style>
