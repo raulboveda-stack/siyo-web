@@ -6,7 +6,8 @@ const tipos = await tiposEquipoOrdenados();
 const sitekey = import.meta.env.PUBLIC_TURNSTILE_SITEKEY as string | undefined;
 ---
 <form class="form" data-formulario action="/api/formulario" method="post" enctype="multipart/form-data" novalidate>
-  <p role="alert" class="form__alerta" data-alerta hidden></p>
+  <p role="alert" class="form__alerta" data-alerta tabindex="-1" hidden></p>
+  <p class="form__nota">* Campo obligatorio</p>
 
   <fieldset class="form__motivo">
     <legend>¿Qué necesitas?</legend>
@@ -77,8 +78,8 @@ const sitekey = import.meta.env.PUBLIC_TURNSTILE_SITEKEY as string | undefined;
   </div>
 
   <div class="trampa" aria-hidden="true">
-    <label for="f-web">No rellenes este campo</label>
-    <input id="f-web" name="web" tabindex="-1" autocomplete="off" />
+    <label for="f-ref">No rellenes este campo</label>
+    <input id="f-ref" name="referencia_interna" tabindex="-1" autocomplete="off" />
   </div>
 
   <div class="campo campo--check">
@@ -116,12 +117,30 @@ const sitekey = import.meta.env.PUBLIC_TURNSTILE_SITEKEY as string | undefined;
     const select = form.querySelector<HTMLSelectElement>('select[name="tipoEquipo"]')!;
     if (equipo && [...select.options].some((o) => o.value === equipo)) select.value = equipo;
 
+    // Lo escrito se guarda en esta pestaña antes de enviar y se recupera si el
+    // servidor devuelve un error (no se guardan fotos, consentimiento ni la trampa).
+    const CLAVE = 'siyo-formulario';
+    const CAMPOS_GUARDADOS = ['clinica', 'contacto', 'telefono', 'email', 'poblacion', 'tipoEquipo', 'marcaModelo', 'urgencia', 'mensaje'];
+
     const error = params.get('error');
     const alerta = form.querySelector<HTMLElement>('[data-alerta]')!;
     if (error && MENSAJES_SERVIDOR[error]) {
+      try {
+        const guardado = JSON.parse(sessionStorage.getItem(CLAVE) ?? '{}') as Record<string, string>;
+        for (const nombre of CAMPOS_GUARDADOS) {
+          const campo = form.elements.namedItem(nombre) as HTMLInputElement | null;
+          if (campo && typeof guardado[nombre] === 'string') campo.value = guardado[nombre];
+        }
+      } catch {
+        /* almacenamiento no disponible: se sigue sin recuperar */
+      }
       alerta.textContent = MENSAJES_SERVIDOR[error];
       alerta.hidden = false;
+      alerta.focus();
     }
+    sessionStorage.removeItem(CLAVE);
+
+    form.querySelectorAll<HTMLElement>('[data-error-campo]').forEach((p) => (p.id = `error-${p.dataset.errorCampo}`));
 
     const motivoActual = () => form.querySelector<HTMLInputElement>('input[name="motivo"]:checked')?.value;
     const actualizarMotivo = () => {
@@ -147,7 +166,7 @@ const sitekey = import.meta.env.PUBLIC_TURNSTILE_SITEKEY as string | undefined;
         mensaje: texto('mensaje'),
         urgencia: texto('urgencia') as DatosFormulario['urgencia'],
         consentimiento: fd.get('consentimiento') === 'si',
-        web: texto('web'),
+        web: texto('referencia_interna'),
       };
       const fotos = (fd.getAll('fotos') as File[]).filter((f) => f.size > 0);
       const { errores } = validarFormulario(datos, fotos);
@@ -156,12 +175,40 @@ const sitekey = import.meta.env.PUBLIC_TURNSTILE_SITEKEY as string | undefined;
         const msg = errores[p.dataset.errorCampo as keyof typeof errores];
         p.textContent = msg ?? '';
         p.hidden = !msg;
+        p.closest('.campo, fieldset')
+          ?.querySelectorAll<HTMLElement>('input:not([type="hidden"]), select, textarea')
+          .forEach((control) => {
+            if (msg) {
+              control.setAttribute('aria-invalid', 'true');
+              control.setAttribute('aria-describedby', p.id);
+            } else {
+              control.removeAttribute('aria-invalid');
+              control.removeAttribute('aria-describedby');
+            }
+          });
       });
       if (Object.keys(errores).length > 0) {
         evento.preventDefault();
         alerta.textContent = 'Revisa los campos marcados.';
         alerta.hidden = false;
-        form.querySelector<HTMLElement>('[data-error-campo]:not([hidden])')?.closest('.campo, fieldset')?.querySelector<HTMLElement>('input, select, textarea')?.focus();
+        form.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+        return;
+      }
+
+      // Si el widget anti-spam está presente pero aún no ha dado su token, no enviamos
+      // (si no, el servidor lo rechazaría y la persona perdería lo escrito).
+      if (form.querySelector('.cf-turnstile') && !texto('cf-turnstile-response')) {
+        evento.preventDefault();
+        alerta.textContent = 'Completa la verificación anti-spam antes de enviar. Si no aparece, desactiva el bloqueador de anuncios para esta página o llámanos.';
+        alerta.hidden = false;
+        alerta.focus();
+        return;
+      }
+
+      try {
+        sessionStorage.setItem(CLAVE, JSON.stringify(Object.fromEntries(CAMPOS_GUARDADOS.map((n) => [n, texto(n)]))));
+      } catch {
+        /* sin almacenamiento: el envío sigue */
       }
     });
   }
@@ -184,7 +231,8 @@ const sitekey = import.meta.env.PUBLIC_TURNSTILE_SITEKEY as string | undefined;
   .campo--check label { display: flex; gap: 0.6rem; align-items: flex-start; font-weight: 500; }
   .campo--check input { margin-top: 0.3rem; width: 1.1rem; height: 1.1rem; accent-color: var(--color-verde); }
   .form__error { color: #b3261e; font-size: 0.88rem; margin: 0; font-weight: 600; }
-  .form__alerta { background: #fdecea; color: #8c1d18; border-radius: 10px; padding: 0.8rem 1rem; margin: 0; font-weight: 600; }
+  .form__nota { margin: 0; font-size: 0.88rem; }
+  .form__alerta {background: #fdecea; color: #8c1d18; border-radius: 10px; padding: 0.8rem 1rem; margin: 0; font-weight: 600; }
   .trampa { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
   .form__enviar { justify-self: start; min-width: 12rem; }
   @media (max-width: 767px) { .form__enviar { justify-self: stretch; } }

@@ -22,7 +22,7 @@ function formulario(extra: Record<string, string> = {}, fotos: File[] = []): For
     mensaje: 'El autoclave da error.',
     urgencia: 'normal',
     consentimiento: 'si',
-    web: '',
+    referencia_interna: '',
     'cf-turnstile-response': 'token',
     ...extra,
   };
@@ -90,7 +90,7 @@ describe('onRequestPost', () => {
   });
 
   it('honeypot relleno: redirige a gracias sin llamar a nadie', async () => {
-    const res = await onRequestPost({ request: peticion(formulario({ web: 'http://spam' })), env });
+    const res = await onRequestPost({ request: peticion(formulario({ referencia_interna: 'http://spam' })), env });
     expect(res.headers.get('Location')).toBe('/gracias/?motivo=averia');
     expect(llamadas).toHaveLength(0);
   });
@@ -112,7 +112,7 @@ describe('onRequestPost', () => {
     const jpeg = new File([new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3])], 'foto.jpg', { type: 'image/jpeg' });
     await onRequestPost({ request: peticion(formulario({}, [jpeg])), env });
     const [adj] = llamadasResend()[0].body.attachments;
-    expect(adj.filename).toBe('foto.jpg');
+    expect(adj.filename).toBe('foto-1.jpg');
     expect(adj.content).toBe(Buffer.from([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3]).toString('base64'));
   });
 
@@ -202,5 +202,45 @@ describe('endurecimiento (Task 10)', () => {
     await onRequestPost({ request: peticion(formulario()), env });
     expect(señales).toHaveLength(2);
     expect(señales.every((s) => s instanceof AbortSignal)).toBe(true);
+  });
+});
+
+describe('correcciones de la revisión final', () => {
+  it('un políglota JPEG llamado .html se adjunta con extensión .jpg', async () => {
+    const poli = new File([new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0x3c, 0x68])], 'factura.html', { type: 'image/jpeg' });
+    await onRequestPost({ request: peticion(formulario({}, [poli])), env });
+    expect(llamadasResend()[0].body.attachments[0].filename).toBe('foto-1.jpg');
+  });
+
+  it('el nombre del adjunto sale del tipo detectado (png, webp)', async () => {
+    const png = new File([new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a])], 'x.hta', { type: 'image/png' });
+    const webp = new File([new TextEncoder().encode('RIFF\0\0\0\0WEBPVP8 ')], 'y.svg', { type: 'image/webp' });
+    await onRequestPost({ request: peticion(formulario({}, [png, webp])), env });
+    expect(llamadasResend()[0].body.attachments.map((a: any) => a.filename)).toEqual(['foto-1.png', 'foto-2.webp']);
+  });
+
+  it('registra el fallo de Resend sin datos personales', async () => {
+    simularFetch({ resendStatus: 500 });
+    const espia = vi.spyOn(console, 'error').mockImplementation(() => {});
+    await onRequestPost({ request: peticion(formulario()), env });
+    expect(espia).toHaveBeenCalled();
+    const registrado = espia.mock.calls.flat().join(' ');
+    expect(registrado).toContain('500');
+    expect(registrado).not.toContain('ana@clinica.es');
+    espia.mockRestore();
+  });
+
+  it('registra las excepciones inesperadas', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => { throw new TypeError('red caída'); }));
+    const espia = vi.spyOn(console, 'error').mockImplementation(() => {});
+    await onRequestPost({ request: peticion(formulario()), env });
+    expect(espia.mock.calls.flat().join(' ')).toContain('TypeError');
+    espia.mockRestore();
+  });
+
+  it('un campo "web" rellenado por el autocompletado no descarta la solicitud', async () => {
+    const res = await onRequestPost({ request: peticion(formulario({ web: 'https://clinica.es' })), env });
+    expect(res.headers.get('Location')).toBe('/gracias/?motivo=averia');
+    expect(llamadasResend()).toHaveLength(1);
   });
 });

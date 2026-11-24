@@ -47,7 +47,7 @@ Todo el contenido editable está en `src/content/`:
 ## Contenido provisional
 
 Lo que aún no está confirmado por SIYO lleva `provisional: true`, aparece en la lista `provisional` de `empresa.json` o contiene huecos como `[RAZÓN SOCIAL]`.
-`npm run build:produccion` **falla** mientras quede algo provisional:
+`npm run build:produccion` **falla** mientras quede algo provisional, falte `SITE_URL` (o use `.example`), falte `PUBLIC_TURNSTILE_SITEKEY` o algún archivo de `public/` mencione el dominio provisional:
 
 ```powershell
 npm run check:provisional

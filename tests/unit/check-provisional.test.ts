@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { buscarProvisionales } from '../../scripts/check-provisional.mjs';
+import { buscarProvisionales, comprobarDespliegue } from '../../scripts/check-provisional.mjs';
 
 let raiz: string;
 let contenido: string;
@@ -51,5 +51,28 @@ describe('buscarProvisionales', () => {
     const archivo = join(contenido, 'legal.md');
     writeFileSync(archivo, '---\ntitulo: Legal\nprovisional: false\n---\nTitular: [RAZÓN SOCIAL]');
     expect(buscarProvisionales(contenido, paginas)).toEqual([archivo]);
+  });
+});
+
+describe('comprobarDespliegue', () => {
+  const ok = { SITE_URL: 'https://siyodental.es', PUBLIC_TURNSTILE_SITEKEY: '0x4AAAAA' };
+
+  it('acepta una configuración completa', () => {
+    writeFileSync(join(raiz, 'security.txt'), 'Contact: https://siyodental.es/contacto/');
+    expect(comprobarDespliegue(ok, raiz)).toEqual([]);
+  });
+
+  it('exige SITE_URL y rechaza dominios .example', () => {
+    expect(comprobarDespliegue({ ...ok, SITE_URL: undefined }, raiz)).toHaveLength(1);
+    expect(comprobarDespliegue({ ...ok, SITE_URL: 'https://siyodental.example' }, raiz)).toHaveLength(1);
+  });
+
+  it('exige la clave pública de Turnstile', () => {
+    expect(comprobarDespliegue({ ...ok, PUBLIC_TURNSTILE_SITEKEY: '' }, raiz)).toHaveLength(1);
+  });
+
+  it('detecta el dominio provisional en public/', () => {
+    writeFileSync(join(raiz, 'security.txt'), 'Contact: https://siyodental.example/contacto/');
+    expect(comprobarDespliegue(ok, raiz)[0]).toContain('security.txt');
   });
 });

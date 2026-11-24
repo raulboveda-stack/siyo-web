@@ -58,18 +58,17 @@ export function enUnaLinea(texto: string): string {
   return texto.replace(/[\u0000-\u001f\u007f]+/g, ' ').trim();
 }
 
-export function nombreArchivoSeguro(nombre: string, indice: number): string {
-  const limpio = nombre.replace(/[^\w.-]/g, '_').replace(/\.{2,}/g, '_').replace(/^[._]+/, '');
-  return (limpio || `foto-${indice + 1}`).slice(-60);
-}
-
-/** Comprueba la firma real del archivo; el tipo declarado por el navegador no es fiable. */
-export function esImagenReal(bytes: Uint8Array): boolean {
+/**
+ * Detecta el tipo real por su firma (magic bytes); el tipo y el nombre que envía
+ * el navegador no son fiables. Devuelve la extensión que se usará en el adjunto.
+ */
+export function extensionImagen(bytes: Uint8Array): 'jpg' | 'png' | 'webp' | null {
   const empieza = (...firma: number[]) => firma.every((b, i) => bytes[i] === b);
   const ascii = (desde: number, texto: string) => [...texto].every((c, i) => bytes[desde + i] === c.charCodeAt(0));
-  if (empieza(0xff, 0xd8, 0xff)) return true; // JPEG
-  if (empieza(0x89, 0x50, 0x4e, 0x47)) return true; // PNG
-  return ascii(0, 'RIFF') && ascii(8, 'WEBP'); // WebP
+  if (empieza(0xff, 0xd8, 0xff)) return 'jpg';
+  if (empieza(0x89, 0x50, 0x4e, 0x47)) return 'png';
+  if (ascii(0, 'RIFF') && ascii(8, 'WEBP')) return 'webp';
+  return null;
 }
 
 function aBase64(bytes: Uint8Array): string {
@@ -146,7 +145,7 @@ export async function onRequestPost({ request, env }: Contexto): Promise<Respons
       mensaje: texto('mensaje'),
       urgencia: (texto('urgencia') || undefined) as DatosFormulario['urgencia'],
       consentimiento: texto('consentimiento') === 'si',
-      web: texto('web'),
+      web: texto('referencia_interna'), // honeypot: nombre poco atractivo para el autocompletado
     };
 
     // Honeypot: fingimos éxito para no dar pistas al bot.
@@ -163,8 +162,10 @@ export async function onRequestPost({ request, env }: Contexto): Promise<Respons
     const adjuntos: { filename: string; content: string }[] = [];
     for (const [i, foto] of fotos.entries()) {
       const bytes = new Uint8Array(await foto.arrayBuffer());
-      if (!esImagenReal(bytes)) return redirigirError(motivo, 'validacion');
-      adjuntos.push({ filename: nombreArchivoSeguro(foto.name, i), content: aBase64(bytes) });
+      const extension = extensionImagen(bytes);
+      if (!extension) return redirigirError(motivo, 'validacion');
+      // El nombre se construye con el tipo detectado: nunca con la extensión del cliente.
+      adjuntos.push({ filename: `foto-${i + 1}.${extension}`, content: aBase64(bytes) });
     }
 
     const { asunto, html } = construirEmail(datos);
@@ -181,10 +182,15 @@ export async function onRequestPost({ request, env }: Contexto): Promise<Respons
       }),
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
-    if (!envio.ok) return redirigirError(motivo, 'envio');
+    if (!envio.ok) {
+      console.error(`[formulario] Resend respondió ${envio.status}`);
+      return redirigirError(motivo, 'envio');
+    }
 
     return redirigir(`/gracias/?motivo=${motivo}`);
-  } catch {
+  } catch (error) {
+    // Solo el tipo de error: nunca datos del formulario.
+    console.error(`[formulario] error inesperado: ${error instanceof Error ? error.name : typeof error}`);
     return redirigirError(motivo, 'envio');
   }
 }

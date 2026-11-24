@@ -12,7 +12,7 @@
     "astro": "astro",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "check:provisional": "node scripts/check-provisional.mjs",
+    "check:provisional": "node scripts/check-provisional.mjs --despliegue",
     "audit": "npm audit --audit-level=high",
     "build:produccion": "npm run check:provisional && npm run audit && astro build"
   },

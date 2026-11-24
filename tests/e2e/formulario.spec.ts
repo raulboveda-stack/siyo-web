@@ -32,9 +32,60 @@ test('el formulario apunta a la API con método POST multipart', async ({ page }
   await expect(form).toHaveAttribute('action', '/api/formulario');
   await expect(form).toHaveAttribute('method', 'post');
   await expect(form).toHaveAttribute('enctype', 'multipart/form-data');
-  await expect(form.locator('input[name="web"]')).not.toBeInViewport();
-  await expect(form.locator('input[name="web"]')).toHaveAttribute('tabindex', '-1');
+  await expect(form.locator('input[name="referencia_interna"]')).not.toBeInViewport();
+  await expect(form.locator('input[name="referencia_interna"]')).toHaveAttribute('tabindex', '-1');
+  await expect(form.locator('input[name="web"]')).toHaveCount(0);
   await expect(form.locator('a[href="/privacidad/"]')).toBeVisible();
+});
+
+async function rellenarValido(page: import('@playwright/test').Page) {
+  await page.fill('#f-clinica', 'Clínica Ejemplo');
+  await page.fill('#f-contacto', 'Ana Pérez');
+  await page.fill('#f-telefono', '646 49 10 28');
+  await page.fill('#f-email', 'ana@clinica.es');
+  await page.fill('#f-poblacion', 'Logroño');
+  await page.selectOption('#f-tipo', 'autoclaves');
+  await page.fill('#f-mensaje', 'El autoclave da error E5 al terminar el ciclo.');
+  await page.check('input[name="consentimiento"]');
+}
+
+test('con el widget de Turnstile sin completar no se envía', async ({ page }) => {
+  await page.goto('/contacto/?motivo=averia');
+  await page.evaluate(() => {
+    const w = document.createElement('div');
+    w.className = 'cf-turnstile';
+    document.querySelector('form[data-formulario] button[type="submit"]')!.before(w);
+  });
+  await rellenarValido(page);
+  await page.getByRole('button', { name: 'Enviar' }).click();
+  await expect(page).toHaveURL(/\/contacto\/\?motivo=averia$/);
+  await expect(page.locator('[role="alert"]')).toContainText('verificación anti-spam');
+});
+
+test('si el servidor devuelve error, se recupera lo que se había escrito', async ({ page }) => {
+  await page.route('**/api/formulario', (route) =>
+    route.fulfill({ status: 303, headers: { Location: '/contacto/?motivo=averia&error=envio' } }),
+  );
+  await page.goto('/contacto/?motivo=averia');
+  await rellenarValido(page);
+  await page.getByRole('button', { name: 'Enviar' }).click();
+  await expect(page).toHaveURL(/error=envio/);
+  await expect(page.locator('#f-mensaje')).toHaveValue('El autoclave da error E5 al terminar el ciclo.');
+  await expect(page.locator('#f-clinica')).toHaveValue('Clínica Ejemplo');
+  await expect(page.locator('input[name="consentimiento"]')).not.toBeChecked();
+});
+
+test('accesibilidad: errores enlazados a sus campos y alerta enfocada', async ({ page }) => {
+  await page.goto('/contacto/?motivo=averia');
+  await expect(page.locator('form[data-formulario]')).toContainText('* Campo obligatorio');
+  await page.getByRole('button', { name: 'Enviar' }).click();
+  const clinica = page.locator('#f-clinica');
+  await expect(clinica).toHaveAttribute('aria-invalid', 'true');
+  const idError = await clinica.getAttribute('aria-describedby');
+  await expect(page.locator(`#${idError}`)).toHaveText('Indica el nombre de la clínica.');
+
+  await page.goto('/contacto/?motivo=averia&error=turnstile');
+  await expect(page.locator('[role="alert"]')).toBeFocused();
 });
 
 test.describe('móvil', () => {
