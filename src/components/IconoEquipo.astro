@@ -1,0 +1,17 @@
+---
+interface Props {
+  nombre: 'sillon' | 'autoclave' | 'rayos' | 'compresor' | 'aspiracion' | 'turbina';
+}
+const { nombre } = Astro.props;
+const trazos: Record<Props['nombre'], string> = {
+  sillon: 'M7 4v8h9l3 5M7 12l-2 6h14M10 18v3M5 21h10',
+  autoclave: 'M4 5h16v14H4zM8 12a4 4 0 1 0 8 0a4 4 0 1 0-8 0M17 8h.01',
+  rayos: 'M6 3v6h5M11 9l6 6M15 19a3 3 0 1 0 6 0a3 3 0 1 0-6 0M4 21h8',
+  compresor: 'M3 10h14v8H3zM17 13h4M7 10V6h6v4M6 21v-3M14 21v-3',
+  aspiracion: 'M4 20c4 0 4-6 8-6s4 6 8 6M12 14V4M8 8l4-4 4 4',
+  turbina: 'M5 19 15 9M15 9l3-3 2 2-3 3zM5 19l-2 2M9 11l4 4',
+};
+---
+<svg class="icono" viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d={trazos[nombre]} />
+</svg>

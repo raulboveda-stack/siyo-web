@@ -1,0 +1,54 @@
+---
+import Base from '../../layouts/Base.astro';
+import TiposEquipoGrid from '../../components/TiposEquipoGrid.astro';
+import { tiposEquipoOrdenados } from '../../lib/contenido';
+import { breadcrumbJsonLd } from '../../lib/schema';
+
+const tipos = await tiposEquipoOrdenados();
+const site = Astro.site!.href;
+const pasos = [
+  { titulo: 'Nos cuentas la avería', texto: 'Por teléfono, WhatsApp o con el formulario. Si puedes, envíanos una foto o un vídeo.' },
+  { titulo: 'Diagnóstico y presupuesto', texto: 'Valoramos la avería y te damos presupuesto antes de intervenir.' },
+  { titulo: 'Reparación', texto: 'En tu clínica o en nuestro taller de Logroño, según el equipo y la avería.' },
+  { titulo: 'Seguimiento', texto: 'Te proponemos un mantenimiento preventivo para evitar la próxima parada.' },
+];
+---
+<Base
+  titulo="Servicio técnico dental en Logroño y La Rioja | SIYO Dental"
+  descripcion="Reparación y mantenimiento de sillones, autoclaves, radiología, compresores, aspiración e instrumental rotatorio en La Rioja."
+  rutaCanonica="/servicio-tecnico/"
+  jsonLd={[breadcrumbJsonLd([{ nombre: 'Inicio', ruta: '/' }, { nombre: 'Servicio técnico', ruta: '/servicio-tecnico/' }], site)]}
+  mensajeWhatsApp="Hola, necesito servicio técnico para un equipo dental."
+>
+  <section class="seccion seccion--salvia">
+    <div class="contenedor">
+      <p class="etiqueta">Servicio técnico</p>
+      <h1>Reparamos tus equipos dentales en La Rioja</h1>
+      <p class="intro">Diagnóstico, reparación y mantenimiento preventivo para que tu consulta no se pare.</p>
+      <a class="boton boton--primario" href="/contacto/?motivo=averia">Tengo una avería</a>
+    </div>
+  </section>
+
+  <section class="seccion contenedor">
+    <h2>¿Qué equipo necesitas reparar?</h2>
+    <TiposEquipoGrid tipos={tipos} />
+  </section>
+
+  <section class="seccion seccion--salvia">
+    <div class="contenedor">
+      <h2>Cómo trabajamos</h2>
+      <ol class="pasos">
+        {pasos.map((p) => (
+          <li><h3>{p.titulo}</h3><p>{p.texto}</p></li>
+        ))}
+      </ol>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .intro { font-size: 1.15rem; max-width: 60ch; margin-bottom: 1.6rem; }
+  .pasos { list-style: none; counter-reset: paso; display: grid; gap: 1.2rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); padding: 0; margin: 0; }
+  .pasos li { counter-increment: paso; background: var(--color-blanco); border-radius: var(--radio); padding: 1.5rem; }
+  .pasos li::before { content: counter(paso); display: inline-grid; place-items: center; width: 2.2rem; height: 2.2rem; border-radius: 50%; background: var(--color-verde); color: var(--color-blanco); font-weight: 800; margin-bottom: 0.8rem; }
+</style>

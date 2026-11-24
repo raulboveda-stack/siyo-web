@@ -1,5 +1,5 @@
 import { defineCollection } from 'astro:content';
-import { file } from 'astro/loaders';
+import { file, glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
 const empresa = defineCollection({
@@ -25,4 +25,17 @@ const empresa = defineCollection({
   }),
 });
 
-export const collections = { empresa };
+const tiposEquipo = defineCollection({
+  loader: glob({ pattern: '*.md', base: './src/content/tipos-equipo' }),
+  schema: z.object({
+    titulo: z.string(),
+    resumen: z.string(),
+    seoTitulo: z.string().max(70),
+    seoDescripcion: z.string().max(170),
+    icono: z.enum(['sillon', 'autoclave', 'rayos', 'compresor', 'aspiracion', 'turbina']),
+    orden: z.number().int(),
+    provisional: z.boolean().default(false),
+  }),
+});
+
+export const collections = { empresa, tiposEquipo };
