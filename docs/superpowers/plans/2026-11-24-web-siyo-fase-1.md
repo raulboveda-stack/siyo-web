@@ -323,5 +323,61 @@ siyo-web/
 
 ---
 
+### Tarea 10: Endurecimiento de seguridad (añadida a petición del cliente, 2026-11-24)
+
+Referencias: OWASP Top 10:2025 (A02 Security Misconfiguration, A03 Software Supply Chain Failures, A05 Injection), OWASP Secure Headers Project, MDN CSP.
+
+**Archivos:**
+- Crear: `public/_headers`, `public/.well-known/security.txt`, `tests/unit/headers.test.ts`, `.npmrc`
+- Modificar: `astro.config.mjs` (CSP por hashes con `security.csp`), `functions/api/formulario.ts`, `src/lib/formulario.ts`, `package.json`
+- Test: `tests/unit/headers.test.ts`, ampliar `tests/unit/api-formulario.test.ts`, `tests/unit/formulario.test.ts`, `tests/e2e/seo.spec.ts`
+
+**Requisitos:**
+1. **Cabeceras** (`public/_headers`, ruta `/*`):
+   - `Strict-Transport-Security: max-age=63072000; includeSubDomains; preload`
+   - `X-Content-Type-Options: nosniff`
+   - `Referrer-Policy: strict-origin-when-cross-origin`
+   - `Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()`
+   - `Cross-Origin-Opener-Policy: same-origin`
+   - `X-Frame-Options: DENY`
+   - `Content-Security-Policy: frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests`
+
+   Las directivas que una `<meta>` no admite van en la cabecera. Las de scripts y estilos se emiten con `security.csp` de Astro, que calcula los hashes.
+2. **CSP de Astro:** `script-src 'self'` más hashes, más `https://challenges.cloudflare.com` y `https://static.cloudflareinsights.com`; `frame-src https://challenges.cloudflare.com https://www.google.com`; `connect-src 'self' https://cloudflareinsights.com`; `img-src 'self' data:`. Nada de `'unsafe-inline'` en scripts.
+3. **Pages Function:**
+   - CSRF: rechazar si `Origin` no coincide con el host o si `Sec-Fetch-Site` es `cross-site`.
+   - Rechazar `Content-Length` mayor de 6 MB antes de parsear.
+   - Quitar `\r` y `\n` de cualquier valor que vaya a cabeceras de email (asunto, `reply_to`), para evitar inyección de cabeceras.
+   - Escapar el HTML del cuerpo.
+   - Comprobar los *magic bytes* de las imágenes (JPEG `FFD8FF`, PNG `89504E47`, WebP `RIFF....WEBP`); el `type` declarado por el navegador no basta.
+   - Sanear los nombres de archivo de los adjuntos (`[^\w.-]` → `_`, máximo 60 caracteres).
+   - Poner `AbortSignal.timeout(8000)` en las llamadas a Turnstile y Resend.
+   - Validar que la respuesta de Turnstile tiene `success` y que su `hostname` es el esperado.
+   - No exponer nunca detalles de error al cliente.
+   - Las respuestas llevan `Cache-Control: no-store`.
+4. **Cadena de suministro:**
+   - `.npmrc` con `save-exact=true` y `package-lock.json` commiteado.
+   - Script `npm run audit` (`npm audit --audit-level=high`) incluido en `build:produccion`.
+   - En el README: instalar siempre con `npm ci`.
+5. **Enlaces externos:** todo `target="_blank"` lleva `rel="noopener noreferrer"`.
+6. **`security.txt`** (RFC 9116) con `Contact:` (provisional) y `Expires:` a un año vista.
+7. **README:** documentar la regla de rate limiting de Cloudflare WAF para `/api/formulario` (5 peticiones por minuto por IP), a aplicar al desplegar.
+
+- [ ] **Paso 1: tests que fallan:**
+  - `headers.test.ts` parsea `public/_headers` y comprueba cada cabecera exacta del punto 1.
+  - `api-formulario`:
+    - `Origin: https://evil.example` → redirección con `error=validacion` y Resend no se llama.
+    - `content-length` de 7 MB → `error=validacion`.
+    - Asunto con `"Clínica\r\nBcc: x@y.z"` → el asunto enviado no contiene `\r` ni `\n`.
+    - Un PDF con `type: image/jpeg` → `error=validacion`.
+    - Turnstile con `hostname` distinto → `error=turnstile`.
+    - La respuesta lleva `Cache-Control: no-store`.
+  - e2e `seo.spec.ts`:
+    - Cada página tiene `meta[http-equiv="Content-Security-Policy"]` sin `unsafe-inline` en `script-src`.
+    - Todo `a[target=_blank]` tiene `rel` con `noopener`.
+    - No hay errores de CSP en la consola de ninguna página.
+- [ ] **Paso 2:** ejecutar → FALLA. **Paso 3:** implementar. **Paso 4:** suite completa → PASA.
+- [ ] **Paso 5:** commit `feat(seguridad): cabeceras, CSP por hashes, endurecimiento del formulario y cadena de suministro`.
+
 ## Fuera de la fase 1 (fase 2)
 Catálogo de equipos, trabajos realizados, CMS (Sveltia/Decap con acceso por email/contraseña), secciones de portada "Equipos destacados" y "Trabajos recientes", campo `estado` de equipo, y despliegue y dominio.
