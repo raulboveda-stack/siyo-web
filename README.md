@@ -111,5 +111,5 @@ Referencias: OWASP Top 10:2025 (A02 configuración, A03 cadena de suministro, A0
 | `src/assets/fotos/gabinete-sillon-azul.jpg` | [Ozkan Guner / Unsplash](https://unsplash.com/photos/a-dental-room-with-a-blue-chair-and-dental-equipment-AQG6C_xYEpA) | Unsplash License (uso comercial libre) |
 | `src/assets/fotos/gabinete-lupas.jpg` | [Daniel Frank / Pexels](https://www.pexels.com/photo/305565/) | Pexels License (uso comercial libre) |
 
-Son imágenes de ambiente provisionales: la prioridad es sustituirlas por fotos reales del trabajo de SIYO.
+Son imágenes ilustrativas provisionales, sin crédito visible en la web (las licencias no lo exigen); se sustituirán por fotos propias de SIYO.
 Para añadir foto a un tipo de equipo, rellena el bloque `foto:` del Markdown en `src/content/tipos-equipo/`.

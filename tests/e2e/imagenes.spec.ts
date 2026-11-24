@@ -1,21 +1,21 @@
 import { test, expect } from '@playwright/test';
 
-test('la franja de venta de la portada tiene foto optimizada con crédito', async ({ page }) => {
+test('la franja de venta de la portada tiene foto optimizada sin crédito visible', async ({ page }) => {
   await page.goto('/');
   const foto = page.locator('[data-foto-venta] img');
   await expect(foto).toHaveAttribute('alt', /gabinete dental/i);
   await expect(foto).toHaveAttribute('src', /\/_astro\/.+\.(webp|avif)$/);
   await expect(foto).toHaveAttribute('width', /\d+/);
   await expect(foto).toHaveAttribute('loading', 'lazy');
-  await expect(page.locator('[data-foto-venta] figcaption')).toContainText('Daniel Frank');
+  await expect(page.locator('[data-foto-venta] figcaption')).toHaveCount(0);
 });
 
-test('la página de sillones muestra su foto con crédito', async ({ page }) => {
+test('la página de sillones muestra su foto sin crédito visible', async ({ page }) => {
   await page.goto('/servicio-tecnico/sillones-dentales/');
   const foto = page.locator('[data-foto-equipo] img');
   await expect(foto).toHaveAttribute('src', /\/_astro\/.+\.(webp|avif)$/);
   await expect(foto).toHaveAttribute('alt', /sillón dental/i);
-  await expect(page.locator('[data-foto-equipo] figcaption')).toContainText('Ozkan Guner');
+  await expect(page.locator('[data-foto-equipo] figcaption')).toHaveCount(0);
 });
 
 test('los tipos sin foto no muestran figura vacía', async ({ page }) => {
