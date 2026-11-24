@@ -91,7 +91,7 @@ siyo-web/
 
 ---
 
-### Tarea 1: Proyecto, herramientas y layout base
+### Task 1: Proyecto, herramientas y layout base
 
 **Archivos:**
 - Crear: proyecto Astro, `src/styles/tokens.css`, `src/styles/global.css`, `src/layouts/Base.astro`, `src/components/Header.astro`, `src/components/Footer.astro`, `src/pages/index.astro` (mínima), `vitest.config.ts`, `playwright.config.ts`, `.gitignore`
@@ -111,7 +111,7 @@ siyo-web/
 - [ ] **Paso 5:** volver a ejecutar → PASA.
 - [ ] **Paso 6:** commit `feat: proyecto Astro con layout base y tokens de marca`.
 
-### Tarea 2: Datos de empresa, teléfonos y barra de contacto móvil
+### Task 2: Datos de empresa, teléfonos y barra de contacto móvil
 
 **Archivos:**
 - Crear: `src/content.config.ts` (colección `empresa`), `src/content/empresa.json`, `src/lib/telefono.ts`, `src/components/BarraContactoMovil.astro`
@@ -144,7 +144,7 @@ siyo-web/
 - [ ] **Paso 5:** `npx vitest run && npm run build && npx playwright test` → PASA.
 - [ ] **Paso 6:** commit `feat: datos de empresa, enlaces de teléfono/WhatsApp y barra móvil`.
 
-### Tarea 3: SEO base (meta, JSON-LD, sitemap, robots)
+### Task 3: SEO base (meta, JSON-LD, sitemap, robots)
 
 **Archivos:**
 - Crear: `src/lib/schema.ts`, `src/components/Seo.astro`, `public/robots.txt`
@@ -171,7 +171,7 @@ siyo-web/
   - `robots.txt` contiene `Sitemap:`.
 - [ ] **Paso 6:** build + e2e → PASA. Commit `feat: SEO base con JSON-LD, sitemap y robots`.
 
-### Tarea 4: Servicio técnico y páginas por tipo de equipo
+### Task 4: Servicio técnico y páginas por tipo de equipo
 
 **Archivos:**
 - Crear: colección `tiposEquipo` en `content.config.ts`, `src/content/tipos-equipo/<slug>.md` ×6, `src/pages/servicio-tecnico/index.astro`, `src/pages/servicio-tecnico/[slug].astro`, `src/components/TiposEquipoGrid.astro`
@@ -192,7 +192,7 @@ siyo-web/
 - [ ] **Paso 3:** implementar las colecciones y las páginas. **Paso 4:** build + e2e → PASA.
 - [ ] **Paso 5:** commit `feat: páginas de servicio técnico por tipo de equipo`.
 
-### Tarea 5: Portada
+### Task 5: Portada
 
 **Archivos:**
 - Crear: `src/components/Hero.astro`, `src/components/Resenas.astro`, `src/components/ZonaServicio.astro`, colección `resenas` + `src/content/resenas.json` (`[]`)
@@ -214,7 +214,7 @@ siyo-web/
 - [ ] **Paso 2:** implementar siguiendo el boceto de la spec, sección 5.4. Fila de marcas: solo nombres desde `empresa.marcas` con el texto "Trabajamos con", y se oculta si la lista está vacía. Las secciones "Equipos destacados" y "Trabajos recientes" quedan fuera (fase 2).
 - [ ] **Paso 3:** build + e2e → PASA. Commit `feat: portada con dos caminos, tipos de equipo y zona de servicio`.
 
-### Tarea 6: Sobre SIYO, contacto, legales y 404
+### Task 6: Sobre SIYO, contacto, legales y 404
 
 **Archivos:**
 - Crear: `src/pages/sobre-siyo.astro`, `src/pages/contacto.astro`, `src/components/Mapa.astro`, colección `legales` + 3 Markdown, `src/pages/[legal].astro`, `src/pages/404.astro`
@@ -233,7 +233,7 @@ siyo-web/
 - [ ] **Paso 2:** escribir los legales provisionales (LSSI-CE y RGPD), con huecos `[RAZÓN SOCIAL]`, `[CIF]` y `[DOMICILIO]` y `provisional: true`. La política de cookies declara que no hay cookies propias de seguimiento y menciona el mapa bajo clic. "Sobre SIYO" incluye equipo, zona de servicio y marcas ("trabajamos con").
 - [ ] **Paso 3:** implementar. **Paso 4:** build + e2e → PASA. Commit `feat: páginas sobre SIYO, contacto con mapa bajo clic y legales`.
 
-### Tarea 7: Formulario (cliente) y validación compartida
+### Task 7: Formulario (cliente) y validación compartida
 
 **Archivos:**
 - Crear: `src/lib/formulario.ts`, `src/components/Formulario.astro`, `src/pages/gracias.astro`
@@ -273,7 +273,7 @@ siyo-web/
   - En 375×812, el botón "Enviar" es clicable y no queda tapado por la barra móvil.
 - [ ] **Paso 5:** build + e2e → PASA. Commit `feat: formulario de avería y presupuesto con validación compartida`.
 
-### Tarea 8: Envío del formulario (Pages Function)
+### Task 8: Envío del formulario (Pages Function)
 
 **Archivos:**
 - Crear: `functions/api/formulario.ts`, `wrangler.toml`, `.dev.vars.example` (`RESEND_API_KEY=`, `TURNSTILE_SECRET=`, `EMAIL_DESTINO=`, `EMAIL_REMITENTE=`)
@@ -300,7 +300,7 @@ siyo-web/
 - [ ] **Paso 5:** prueba manual local con `npx wrangler pages dev dist`, usando las claves de prueba de Turnstile (`1x0000000000000000000000000000000AA` y la *sitekey* `1x00000000000000000000AA`) y `.dev.vars` sin `RESEND_API_KEY` real. Resultado esperado: redirección a `error=envio` y ningún 500 en el log.
 - [ ] **Paso 6:** commit `feat: Pages Function de envío de formularios con Turnstile y Resend`.
 
-### Tarea 9: Control de provisionales, analítica sin cookies y verificación final
+### Task 9: Control de provisionales, analítica sin cookies y verificación final
 
 **Archivos:**
 - Crear: `scripts/check-provisional.mjs`, `README.md`
@@ -323,7 +323,7 @@ siyo-web/
 
 ---
 
-### Tarea 10: Endurecimiento de seguridad (añadida a petición del cliente, 2026-11-24)
+### Task 10: Endurecimiento de seguridad (añadida a petición del cliente, 2026-11-24)
 
 Referencias: OWASP Top 10:2025 (A02 Security Misconfiguration, A03 Software Supply Chain Failures, A05 Injection), OWASP Secure Headers Project, MDN CSP.
 
