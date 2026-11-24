@@ -1,10 +1,16 @@
 ---
 import Base from '../layouts/Base.astro';
+import { obtenerEmpresa } from '../lib/empresa';
+import { localBusinessJsonLd } from '../lib/schema';
+
+const empresa = await obtenerEmpresa();
+const site = Astro.site!.href;
 ---
 <Base
   titulo="SIYO Dental | Servicio técnico y equipamiento dental en La Rioja"
   descripcion="Reparación, mantenimiento y venta de equipos dentales en Logroño y La Rioja."
   rutaCanonica="/"
+  jsonLd={[localBusinessJsonLd(empresa, site)]}
 >
   <section class="seccion contenedor">
     <h1>Servicio técnico y equipamiento dental en La Rioja</h1>

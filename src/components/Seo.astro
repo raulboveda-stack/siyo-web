@@ -1,0 +1,25 @@
+---
+import { urlAbsoluta } from '../lib/schema';
+
+interface Props {
+  titulo: string;
+  descripcion: string;
+  rutaCanonica: string;
+  jsonLd?: object[];
+  noIndex?: boolean;
+}
+const { titulo, descripcion, rutaCanonica, jsonLd = [], noIndex = false } = Astro.props;
+const site = Astro.site?.href ?? Astro.url.origin;
+const canonical = urlAbsoluta(rutaCanonica, site);
+---
+<title>{titulo}</title>
+<meta name="description" content={descripcion} />
+<link rel="canonical" href={canonical} />
+{noIndex && <meta name="robots" content="noindex" />}
+<meta property="og:type" content="website" />
+<meta property="og:title" content={titulo} />
+<meta property="og:description" content={descripcion} />
+<meta property="og:url" content={canonical} />
+<meta property="og:locale" content="es_ES" />
+<meta property="og:site_name" content="SIYO Dental" />
+{jsonLd.map((ld) => <script type="application/ld+json" set:html={JSON.stringify(ld).replace(/</g, '\\u003c')} />)}
