@@ -1,0 +1,33 @@
+---
+import type { Empresa } from '../lib/tipos';
+
+interface Props {
+  empresa: Empresa;
+}
+const { empresa } = Astro.props;
+---
+<section class="seccion seccion--salvia" data-seccion="zona">
+  <div class="contenedor zona">
+    <div>
+      <p class="etiqueta">Dónde trabajamos</p>
+      <h2>Cerca de tu clínica</h2>
+      <p>
+        Estamos en {empresa.direccion.localidad} y damos servicio a clínicas y laboratorios dentales de
+        {' '}{empresa.zonaServicio.join(', ')}.
+      </p>
+      <a class="boton boton--primario" href="/sobre-siyo/">Conoce SIYO</a>
+    </div>
+    {empresa.marcas.length > 0 && (
+      <div data-seccion="marcas">
+        <p class="etiqueta">Trabajamos con</p>
+        <ul class="marcas">{empresa.marcas.map((m) => <li>{m.nombre}</li>)}</ul>
+      </div>
+    )}
+  </div>
+</section>
+
+<style>
+  .zona { display: grid; gap: 2rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); align-items: center; }
+  .marcas { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .marcas li { background: var(--color-blanco); border-radius: var(--radio-pill); padding: 0.5rem 1rem; font-weight: 700; }
+</style>

@@ -38,4 +38,14 @@ const tiposEquipo = defineCollection({
   }),
 });
 
-export const collections = { empresa, tiposEquipo };
+const resenas = defineCollection({
+  loader: file('src/content/resenas.json'),
+  schema: z.object({
+    autor: z.string(),
+    texto: z.string().max(600),
+    estrellas: z.number().int().min(1).max(5),
+    enlace: z.string().url().optional(),
+  }),
+});
+
+export const collections = { empresa, tiposEquipo, resenas };

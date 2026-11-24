@@ -1,0 +1,70 @@
+---
+import { enlaceTel, enlaceWhatsApp, formatoVisible } from '../lib/telefono';
+import type { Empresa } from '../lib/tipos';
+
+interface Props {
+  empresa: Empresa;
+}
+const { empresa } = Astro.props;
+const servicios = [
+  { titulo: 'Reparación', texto: 'En tu clínica o en nuestro taller de Logroño.' },
+  { titulo: 'Mantenimiento', texto: 'Revisiones preventivas para evitar paradas.' },
+  { titulo: 'Venta e instalación', texto: 'Te asesoramos y te lo dejamos funcionando.' },
+];
+---
+<section class="hero">
+  <div class="contenedor hero__rejilla">
+    <div class="hero__texto">
+      <p class="etiqueta">Logroño · La Rioja</p>
+      <h1>Servicio técnico y equipamiento dental en La Rioja</h1>
+      <p class="hero__intro">Reparamos, mantenemos y vendemos equipos y aparatología dental para clínicas y laboratorios.</p>
+      <div class="hero__acciones">
+        <a class="boton boton--primario" href="/contacto/?motivo=averia">Tengo una avería</a>
+        <a class="boton boton--secundario" href="/contacto/?motivo=presupuesto">Equipar mi clínica</a>
+      </div>
+      <p class="hero__contacto">
+        <a href={enlaceTel(empresa.telefono)}>{formatoVisible(empresa.telefono)}</a>
+        <span aria-hidden="true">·</span>
+        <a href={enlaceWhatsApp(empresa.whatsapp, 'Hola, os escribo desde la web de SIYO Dental.')} target="_blank" rel="noopener noreferrer">WhatsApp</a>
+      </p>
+    </div>
+    <ul class="hero__panel" aria-label="Lo que hacemos">
+      {servicios.map((s, i) => (
+        <li style={`--i:${i}`}>
+          <span class="hero__check" aria-hidden="true">✓</span>
+          <span><strong>{s.titulo}</strong><br />{s.texto}</span>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .hero {
+    background:
+      radial-gradient(60rem 30rem at 110% -10%, rgb(95 165 111 / 0.25), transparent 60%),
+      var(--color-salvia);
+    padding-block: clamp(2.5rem, 7vw, 6rem);
+  }
+  .hero__rejilla { display: grid; gap: 2.5rem; align-items: center; grid-template-columns: 1.3fr 1fr; }
+  .hero__intro { font-size: clamp(1.05rem, 1.6vw, 1.25rem); max-width: 52ch; }
+  .hero__acciones { display: flex; flex-wrap: wrap; gap: 0.8rem; margin: 1.6rem 0 1.2rem; }
+  .hero__contacto { display: flex; gap: 0.6rem; font-weight: 700; }
+  .hero__panel { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.9rem; }
+  .hero__panel li {
+    display: flex; gap: 0.9rem; align-items: flex-start;
+    background: var(--color-blanco); border-radius: var(--radio); padding: 1.1rem 1.3rem; box-shadow: var(--sombra);
+    animation: entrar 0.6s ease-out both; animation-delay: calc(var(--i) * 120ms);
+  }
+  .hero__check { display: inline-grid; place-items: center; flex-shrink: 0; width: 2rem; height: 2rem; border-radius: 50%; background: var(--color-verde); color: var(--color-blanco); font-weight: 800; }
+  @keyframes entrar { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+  @media (max-width: 860px) {
+    .hero__rejilla { grid-template-columns: 1fr; }
+    .hero__panel { display: none; }
+  }
+  @media (max-width: 767px) {
+    .hero { padding-block: 1.8rem 2.5rem; }
+    .hero__acciones { margin-top: 1.1rem; }
+    .hero__acciones .boton { flex: 1 1 100%; }
+  }
+</style>

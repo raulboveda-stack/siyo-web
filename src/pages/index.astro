@@ -1,18 +1,60 @@
 ---
 import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+import TiposEquipoGrid from '../components/TiposEquipoGrid.astro';
+import Resenas from '../components/Resenas.astro';
+import ZonaServicio from '../components/ZonaServicio.astro';
 import { obtenerEmpresa } from '../lib/empresa';
 import { localBusinessJsonLd } from '../lib/schema';
+import { tiposEquipoOrdenados } from '../lib/contenido';
 
 const empresa = await obtenerEmpresa();
+const tipos = await tiposEquipoOrdenados();
 const site = Astro.site!.href;
 ---
 <Base
   titulo="SIYO Dental | Servicio técnico y equipamiento dental en La Rioja"
-  descripcion="Reparación, mantenimiento y venta de equipos dentales en Logroño y La Rioja."
+  descripcion="Reparación, mantenimiento y venta de equipos dentales en Logroño y La Rioja. Sillones, autoclaves, radiología, compresores y más."
   rutaCanonica="/"
   jsonLd={[localBusinessJsonLd(empresa, site)]}
 >
+  <Hero empresa={empresa} />
+
   <section class="seccion contenedor">
-    <h1>Servicio técnico y equipamiento dental en La Rioja</h1>
+    <div class="cabeza-seccion">
+      <div>
+        <p class="etiqueta">Servicio técnico</p>
+        <h2>Qué reparamos</h2>
+      </div>
+      <a href="/servicio-tecnico/">Ver todo el servicio técnico →</a>
+    </div>
+    <TiposEquipoGrid tipos={tipos} />
   </section>
+
+  <section class="seccion seccion--oscura">
+    <div class="contenedor venta">
+      <div>
+        <p class="etiqueta etiqueta--clara">Venta de equipos</p>
+        <h2>¿Vas a abrir o renovar tu clínica?</h2>
+        <p>Te asesoramos para elegir el equipo adecuado, te preparamos un presupuesto a medida y nos encargamos de la instalación y del mantenimiento posterior.</p>
+      </div>
+      <a class="boton boton--primario boton--claro" href="/contacto/?motivo=presupuesto">Pedir presupuesto</a>
+    </div>
+  </section>
+
+  <Resenas />
+  <ZonaServicio empresa={empresa} />
 </Base>
+
+<style>
+  .cabeza-seccion { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1rem; margin-bottom: 1.5rem; }
+  .cabeza-seccion h2 { margin: 0; }
+  .cabeza-seccion a { font-weight: 700; }
+  .seccion--oscura { background: var(--color-verde); color: var(--color-blanco); }
+  .etiqueta--clara { color: var(--color-salvia); }
+  .venta { display: grid; gap: 2rem; grid-template-columns: 2fr 1fr; align-items: center; }
+  .venta p:last-child { max-width: 60ch; }
+  .boton--claro { background: var(--color-blanco); color: var(--color-verde); border-color: var(--color-blanco); justify-self: end; }
+  .boton--claro:hover { background: var(--color-salvia); color: var(--color-verde); border-color: var(--color-salvia); }
+  @media (max-width: 767px) { .venta { grid-template-columns: 1fr; } .boton--claro { justify-self: stretch; } }
+</style>

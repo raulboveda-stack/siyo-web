@@ -1,0 +1,29 @@
+---
+import { getCollection } from 'astro:content';
+
+const resenas = await getCollection('resenas');
+---
+{resenas.length > 0 && (
+  <section class="seccion contenedor" data-seccion="resenas">
+    <h2>Lo que dicen las clínicas</h2>
+    <ul class="resenas">
+      {resenas.map(({ data }) => (
+        <li>
+          <p class="estrellas" aria-label={`${data.estrellas} de 5 estrellas`}>{'★'.repeat(data.estrellas)}</p>
+          <blockquote>{data.texto}</blockquote>
+          <p class="autor">
+            {data.enlace ? <a href={data.enlace} target="_blank" rel="noopener noreferrer">{data.autor}</a> : data.autor}
+          </p>
+        </li>
+      ))}
+    </ul>
+  </section>
+)}
+
+<style>
+  .resenas { list-style: none; padding: 0; margin: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); }
+  .resenas li { border: 1px solid var(--color-borde); border-radius: var(--radio); padding: 1.4rem; }
+  .estrellas { color: #c9a227; letter-spacing: 0.1em; margin-bottom: 0.4rem; }
+  blockquote { margin: 0 0 0.8rem; }
+  .autor { font-weight: 700; margin: 0; }
+</style>
