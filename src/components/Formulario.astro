@@ -1,0 +1,191 @@
+---
+import { tiposEquipoOrdenados } from '../lib/contenido';
+import { LIMITES } from '../lib/formulario';
+
+const tipos = await tiposEquipoOrdenados();
+const sitekey = import.meta.env.PUBLIC_TURNSTILE_SITEKEY as string | undefined;
+---
+<form class="form" data-formulario action="/api/formulario" method="post" enctype="multipart/form-data" novalidate>
+  <p role="alert" class="form__alerta" data-alerta hidden></p>
+
+  <fieldset class="form__motivo">
+    <legend>¿Qué necesitas?</legend>
+    <label class="opcion"><input type="radio" name="motivo" value="averia" checked /> <span>Tengo una avería</span></label>
+    <label class="opcion"><input type="radio" name="motivo" value="presupuesto" /> <span>Pedir presupuesto</span></label>
+    <p class="form__error" data-error-campo="motivo" hidden></p>
+  </fieldset>
+
+  <div class="form__rejilla">
+    <div class="campo">
+      <label for="f-clinica">Clínica o laboratorio *</label>
+      <input id="f-clinica" name="clinica" autocomplete="organization" maxlength={LIMITES.textoCorto} required />
+      <p class="form__error" data-error-campo="clinica" hidden></p>
+    </div>
+    <div class="campo">
+      <label for="f-contacto">Persona de contacto *</label>
+      <input id="f-contacto" name="contacto" autocomplete="name" maxlength={LIMITES.textoCorto} required />
+      <p class="form__error" data-error-campo="contacto" hidden></p>
+    </div>
+    <div class="campo">
+      <label for="f-telefono">Teléfono *</label>
+      <input id="f-telefono" name="telefono" type="tel" autocomplete="tel" inputmode="tel" maxlength="20" required />
+      <p class="form__error" data-error-campo="telefono" hidden></p>
+    </div>
+    <div class="campo">
+      <label for="f-email">Email *</label>
+      <input id="f-email" name="email" type="email" autocomplete="email" maxlength={LIMITES.textoCorto} required />
+      <p class="form__error" data-error-campo="email" hidden></p>
+    </div>
+    <div class="campo">
+      <label for="f-poblacion">Población *</label>
+      <input id="f-poblacion" name="poblacion" autocomplete="address-level2" maxlength={LIMITES.textoCorto} required />
+      <p class="form__error" data-error-campo="poblacion" hidden></p>
+    </div>
+    <div class="campo">
+      <label for="f-tipo">Tipo de equipo <span data-solo-averia>*</span></label>
+      <select id="f-tipo" name="tipoEquipo">
+        <option value="">Elige una opción</option>
+        {tipos.map((t) => <option value={t.id}>{t.data.titulo}</option>)}
+        <option value="otro">Otro equipo</option>
+      </select>
+      <p class="form__error" data-error-campo="tipoEquipo" hidden></p>
+    </div>
+    <div class="campo">
+      <label for="f-marca">Marca y modelo</label>
+      <input id="f-marca" name="marcaModelo" maxlength={LIMITES.textoCorto} />
+      <p class="form__error" data-error-campo="marcaModelo" hidden></p>
+    </div>
+    <div class="campo" data-solo-averia>
+      <label for="f-urgencia">Urgencia</label>
+      <select id="f-urgencia" name="urgencia">
+        <option value="normal">Normal</option>
+        <option value="urgente">Urgente: el equipo está parado</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="campo">
+    <label for="f-mensaje">Cuéntanos qué ocurre o qué necesitas *</label>
+    <textarea id="f-mensaje" name="mensaje" rows="5" maxlength={LIMITES.mensaje} required></textarea>
+    <p class="form__error" data-error-campo="mensaje" hidden></p>
+  </div>
+
+  <div class="campo" data-solo-averia>
+    <label for="f-fotos">Fotos de la avería (opcional, hasta 3, máx. 5 MB en total)</label>
+    <input id="f-fotos" name="fotos" type="file" accept="image/jpeg,image/png,image/webp" multiple />
+    <p class="form__error" data-error-campo="fotos" hidden></p>
+  </div>
+
+  <div class="trampa" aria-hidden="true">
+    <label for="f-web">No rellenes este campo</label>
+    <input id="f-web" name="web" tabindex="-1" autocomplete="off" />
+  </div>
+
+  <div class="campo campo--check">
+    <label>
+      <input type="checkbox" name="consentimiento" value="si" required />
+      <span>He leído la <a href="/privacidad/">política de privacidad</a> y acepto que SIYO Dental use mis datos para responder a esta solicitud. *</span>
+    </label>
+    <p class="form__error" data-error-campo="consentimiento" hidden></p>
+  </div>
+
+  {sitekey && <div class="cf-turnstile" data-sitekey={sitekey} data-language="es"></div>}
+
+  <button type="submit" class="boton boton--primario form__enviar">Enviar</button>
+</form>
+
+{sitekey && <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>}
+
+<script>
+  import { validarFormulario, type DatosFormulario } from '../lib/formulario';
+
+  const MENSAJES_SERVIDOR: Record<string, string> = {
+    turnstile: 'No hemos podido completar la verificación anti-spam. Vuelve a intentarlo.',
+    validacion: 'Revisa los datos del formulario: alguno no es válido.',
+    envio: 'No hemos podido enviar tu mensaje. Llámanos o escríbenos por WhatsApp.',
+  };
+
+  const form = document.querySelector<HTMLFormElement>('[data-formulario]');
+  if (form) {
+    const params = new URLSearchParams(location.search);
+    const motivo = params.get('motivo');
+    if (motivo === 'averia' || motivo === 'presupuesto') {
+      form.querySelector<HTMLInputElement>(`input[name="motivo"][value="${motivo}"]`)!.checked = true;
+    }
+    const equipo = params.get('equipo');
+    const select = form.querySelector<HTMLSelectElement>('select[name="tipoEquipo"]')!;
+    if (equipo && [...select.options].some((o) => o.value === equipo)) select.value = equipo;
+
+    const error = params.get('error');
+    const alerta = form.querySelector<HTMLElement>('[data-alerta]')!;
+    if (error && MENSAJES_SERVIDOR[error]) {
+      alerta.textContent = MENSAJES_SERVIDOR[error];
+      alerta.hidden = false;
+    }
+
+    const motivoActual = () => form.querySelector<HTMLInputElement>('input[name="motivo"]:checked')?.value;
+    const actualizarMotivo = () => {
+      const averia = motivoActual() === 'averia';
+      form.querySelectorAll<HTMLElement>('[data-solo-averia]').forEach((el) => (el.hidden = !averia));
+      if (!averia) form.querySelector<HTMLInputElement>('input[name="fotos"]')!.value = '';
+    };
+    form.querySelectorAll('input[name="motivo"]').forEach((r) => r.addEventListener('change', actualizarMotivo));
+    actualizarMotivo();
+
+    form.addEventListener('submit', (evento) => {
+      const fd = new FormData(form);
+      const texto = (k: string) => String(fd.get(k) ?? '');
+      const datos: DatosFormulario = {
+        motivo: texto('motivo') as DatosFormulario['motivo'],
+        clinica: texto('clinica'),
+        contacto: texto('contacto'),
+        telefono: texto('telefono'),
+        email: texto('email'),
+        poblacion: texto('poblacion'),
+        tipoEquipo: texto('tipoEquipo'),
+        marcaModelo: texto('marcaModelo'),
+        mensaje: texto('mensaje'),
+        urgencia: texto('urgencia') as DatosFormulario['urgencia'],
+        consentimiento: fd.get('consentimiento') === 'si',
+        web: texto('web'),
+      };
+      const fotos = (fd.getAll('fotos') as File[]).filter((f) => f.size > 0);
+      const { errores } = validarFormulario(datos, fotos);
+
+      form.querySelectorAll<HTMLElement>('[data-error-campo]').forEach((p) => {
+        const msg = errores[p.dataset.errorCampo as keyof typeof errores];
+        p.textContent = msg ?? '';
+        p.hidden = !msg;
+      });
+      if (Object.keys(errores).length > 0) {
+        evento.preventDefault();
+        alerta.textContent = 'Revisa los campos marcados.';
+        alerta.hidden = false;
+        form.querySelector<HTMLElement>('[data-error-campo]:not([hidden])')?.closest('.campo, fieldset')?.querySelector<HTMLElement>('input, select, textarea')?.focus();
+      }
+    });
+  }
+</script>
+
+<style>
+  .form { display: grid; gap: 1.2rem; margin-top: 1.5rem; }
+  .form__rejilla { display: grid; gap: 1.1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
+  .form__motivo { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 0.7rem; }
+  .form__motivo legend { font-weight: 700; margin-bottom: 0.6rem; }
+  .opcion { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.7rem 1.1rem; border: 2px solid var(--color-borde); border-radius: var(--radio-pill); cursor: pointer; font-weight: 600; }
+  .opcion:has(input:checked) { border-color: var(--color-verde); background: var(--color-salvia); }
+  .campo { display: grid; gap: 0.35rem; }
+  .campo[hidden] { display: none; }
+  label { font-weight: 600; font-size: 0.95rem; }
+  input:not([type='radio'], [type='checkbox']), select, textarea {
+    font: inherit; padding: 0.75rem 0.9rem; border: 1.5px solid var(--color-borde); border-radius: 10px; background: var(--color-blanco); color: inherit; width: 100%;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--color-verde); outline: none; box-shadow: 0 0 0 3px rgb(31 77 58 / 0.18); }
+  .campo--check label { display: flex; gap: 0.6rem; align-items: flex-start; font-weight: 500; }
+  .campo--check input { margin-top: 0.3rem; width: 1.1rem; height: 1.1rem; accent-color: var(--color-verde); }
+  .form__error { color: #b3261e; font-size: 0.88rem; margin: 0; font-weight: 600; }
+  .form__alerta { background: #fdecea; color: #8c1d18; border-radius: 10px; padding: 0.8rem 1rem; margin: 0; font-weight: 600; }
+  .trampa { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .form__enviar { justify-self: start; min-width: 12rem; }
+  @media (max-width: 767px) { .form__enviar { justify-self: stretch; } }
+</style>
