@@ -6,6 +6,9 @@ seoDescripcion: Servicio técnico de autoclaves para clínicas dentales en La Ri
 icono: autoclave
 orden: 2
 provisional: true
+foto:
+  src: ../../assets/fotos/autoclave-abierto.jpg
+  alt: Autoclave abierto con paquetes de instrumental sellados para esterilizar
 ---
 
 Sin esterilización no hay consulta. Reparamos autoclaves y equipos de esterilización para que vuelvas a trabajar cuanto antes y con total seguridad.

@@ -18,10 +18,14 @@ test('la página de sillones muestra su foto sin crédito visible', async ({ pag
   await expect(page.locator('[data-foto-equipo] figcaption')).toHaveCount(0);
 });
 
-test('los tipos sin foto no muestran figura vacía', async ({ page }) => {
-  await page.goto('/servicio-tecnico/autoclaves/');
-  await expect(page.locator('[data-foto-equipo]')).toHaveCount(0);
-});
+for (const slug of ['sillones-dentales', 'autoclaves', 'radiologia-dental', 'compresores', 'aspiracion', 'instrumental-rotatorio']) {
+  test(`la página de ${slug} tiene foto optimizada con texto alternativo`, async ({ page }) => {
+    await page.goto(`/servicio-tecnico/${slug}/`);
+    const foto = page.locator('[data-foto-equipo] img');
+    await expect(foto).toHaveAttribute('src', /\/_astro\/.+\.(webp|avif)$/);
+    await expect(foto).toHaveAttribute('alt', /.{10,}/);
+  });
+}
 
 test('las imágenes cargan correctamente', async ({ page }) => {
   for (const ruta of ['/', '/servicio-tecnico/sillones-dentales/']) {

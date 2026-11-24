@@ -6,6 +6,9 @@ seoDescripcion: Reparación de turbinas, contraángulos, piezas de mano y microm
 icono: turbina
 orden: 6
 provisional: true
+foto:
+  src: ../../assets/fotos/piezas-de-mano.jpg
+  alt: Turbina, contraángulo y piezas de mano en la bandeja de una unidad dental
 ---
 
 Reparamos turbinas, contraángulos, piezas de mano y micromotores. Te damos presupuesto antes de reparar, para que decidas si compensa.

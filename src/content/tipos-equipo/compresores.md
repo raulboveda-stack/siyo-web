@@ -6,6 +6,9 @@ seoDescripcion: Servicio técnico de compresores para clínicas y laboratorios d
 icono: compresor
 orden: 4
 provisional: true
+foto:
+  src: ../../assets/fotos/compresor-taller.jpg
+  alt: Compresor de aire con calderín en una sala técnica
 ---
 
 Un compresor en mal estado afecta a todo el gabinete: turbinas sin fuerza, humedad en el aire y ruidos que no deberían estar ahí.

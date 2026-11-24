@@ -110,6 +110,11 @@ Referencias: OWASP Top 10:2025 (A02 configuración, A03 cadena de suministro, A0
 |---|---|---|
 | `src/assets/fotos/gabinete-sillon-azul.jpg` | [Ozkan Guner / Unsplash](https://unsplash.com/photos/a-dental-room-with-a-blue-chair-and-dental-equipment-AQG6C_xYEpA) | Unsplash License (uso comercial libre) |
 | `src/assets/fotos/gabinete-lupas.jpg` | [Daniel Frank / Pexels](https://www.pexels.com/photo/305565/) | Pexels License (uso comercial libre) |
+| `src/assets/fotos/autoclave-abierto.jpg` | [Pexels 6627665](https://www.pexels.com/photo/view-of-a-medical-sterilizer-6627665/) | Pexels License |
+| `src/assets/fotos/radiologia-panel.jpg` | [Pexels 6501860](https://www.pexels.com/photo/close-up-shot-of-a-person-using-a-dental-x-ray-machine-6501860/) | Pexels License |
+| `src/assets/fotos/piezas-de-mano.jpg` | [Pexels 6502344](https://www.pexels.com/photo/close-up-shot-of-a-dental-handpieces-6502344/) | Pexels License |
+| `src/assets/fotos/compresor-taller.jpg` | [Pexels 9754814](https://www.pexels.com/photo/an-air-compressor-9754814/) | Pexels License |
+| `src/assets/fotos/aspiracion-eyector.jpg` | [Pexels 13209056](https://www.pexels.com/photo/a-white-and-black-saliva-ejector-on-holder-13209056/) | Pexels License |
 
 Son imágenes ilustrativas provisionales, sin crédito visible en la web (las licencias no lo exigen); se sustituirán por fotos propias de SIYO.
 Para añadir foto a un tipo de equipo, rellena el bloque `foto:` del Markdown en `src/content/tipos-equipo/`.
