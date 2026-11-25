@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { localBusinessJsonLd, breadcrumbJsonLd } from '../../src/lib/schema';
+import { localBusinessJsonLd, breadcrumbJsonLd, serviceJsonLd } from '../../src/lib/schema';
 import type { Empresa } from '../../src/lib/tipos';
 
 const empresa: Empresa = {
@@ -21,7 +21,7 @@ const site = 'https://siyo.example';
 describe('localBusinessJsonLd', () => {
   it('incluye la dirección cuando mostrarDireccion es true', () => {
     const ld = localBusinessJsonLd(empresa, site) as any;
-    expect(ld['@type']).toBe('LocalBusiness');
+    expect(ld['@type']).toBe('ProfessionalService');
     expect(ld.address.streetAddress).toBe('C. Sta. Isabel, 4');
     expect(ld.address.postalCode).toBe('26002');
     expect(ld.address.addressLocality).toBe('Logroño');
@@ -53,5 +53,30 @@ describe('breadcrumbJsonLd', () => {
     expect(ld['@type']).toBe('BreadcrumbList');
     expect(ld.itemListElement.map((i: any) => i.position)).toEqual([1, 2]);
     expect(ld.itemListElement[1].item).toBe('https://siyo.example/servicio-tecnico/');
+  });
+});
+
+describe("localBusinessJsonLd: datos completos", () => {
+  it("incluye logo PNG, imagen para compartir y email", () => {
+    const ld = localBusinessJsonLd(empresa, site) as any;
+    expect(ld.logo).toBe("https://siyo.example/icono-512.png");
+    expect(ld.image).toBe("https://siyo.example/og-siyo.jpg");
+    expect(ld.email).toBe("info@ejemplo.invalid");
+  });
+  it("el enlace de Maps va en hasMap, no en sameAs", () => {
+    const ld = localBusinessJsonLd(empresa, site) as any;
+    expect(ld.hasMap).toBe(empresa.googleMapsUrl);
+    expect(ld.sameAs).toEqual([empresa.instagram]);
+  });
+});
+
+describe("serviceJsonLd", () => {
+  it("describe el servicio con proveedor enlazado a la empresa y zona", () => {
+    const ld = serviceJsonLd({ nombre: "Reparación de autoclaves", descripcion: "Texto", ruta: "/servicio-tecnico/autoclaves/" }, empresa, site) as any;
+    expect(ld["@type"]).toBe("Service");
+    expect(ld.name).toBe("Reparación de autoclaves");
+    expect(ld.url).toBe("https://siyo.example/servicio-tecnico/autoclaves/");
+    expect(ld.provider).toEqual({ "@id": "https://siyo.example/#empresa" });
+    expect(ld.areaServed.map((a: any) => a.name)).toEqual(["Logroño", "La Rioja"]);
   });
 });

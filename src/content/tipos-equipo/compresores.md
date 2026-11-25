@@ -2,6 +2,7 @@
 titulo: Compresores
 resumen: Reparación y mantenimiento de compresores dentales.
 seoTitulo: Reparación de compresores dentales en Logroño y La Rioja | SIYO Dental
+h1: "Reparación de compresores dentales en Logroño"
 seoDescripcion: Servicio técnico de compresores para clínicas y laboratorios dentales en La Rioja. Revisión de secadores, filtros, purgas y fugas de aire.
 icono: compresor
 orden: 4

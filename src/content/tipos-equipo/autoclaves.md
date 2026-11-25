@@ -2,6 +2,7 @@
 titulo: Autoclaves
 resumen: Reparación y mantenimiento de autoclaves y equipos de esterilización.
 seoTitulo: Reparación de autoclaves en Logroño y La Rioja | SIYO Dental
+h1: "Reparación de autoclaves en Logroño"
 seoDescripcion: Servicio técnico de autoclaves para clínicas dentales en La Rioja. Reparación de errores, juntas, bombas de vacío y mantenimiento preventivo.
 icono: autoclave
 orden: 2

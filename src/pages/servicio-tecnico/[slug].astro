@@ -4,7 +4,7 @@ import Base from '../../layouts/Base.astro';
 import IconoEquipo from '../../components/IconoEquipo.astro';
 import FotoConCredito from '../../components/FotoConCredito.astro';
 import { tiposEquipoOrdenados } from '../../lib/contenido';
-import { breadcrumbJsonLd } from '../../lib/schema';
+import { breadcrumbJsonLd, serviceJsonLd } from '../../lib/schema';
 import { enlaceWhatsApp } from '../../lib/telefono';
 import { obtenerEmpresa } from '../../lib/empresa';
 
@@ -35,6 +35,7 @@ const foto = tipo.data.foto;
       ],
       site,
     ),
+    serviceJsonLd({ nombre: tipo.data.h1, descripcion: tipo.data.seoDescripcion, ruta }, empresa, site),
   ]}
 >
   <section class="seccion seccion--noche cabeza-equipo">
@@ -44,7 +45,7 @@ const foto = tipo.data.foto;
           <a href="/">Inicio</a> / <a href="/servicio-tecnico/">Servicio técnico</a> / <span aria-current="page">{tipo.data.titulo}</span>
         </nav>
         <span class="cabeza__icono"><IconoEquipo nombre={tipo.data.icono} /></span>
-        <h1>{tipo.data.titulo}</h1>
+        <h1>{tipo.data.h1}</h1>
         <p class="intro">{tipo.data.resumen}</p>
         <div class="acciones">
           <a class="boton boton--acento" href={`/contacto/?motivo=averia&equipo=${tipo.id}`}>Pedir reparación</a>
@@ -83,7 +84,7 @@ const foto = tipo.data.foto;
 <style>
   /* Cabecera editorial: título grande y foto a todo el ancho, destino de la transición desde la tarjeta. */
   .cabeza--con-foto { display: grid; gap: clamp(1.8rem, 4vw, 3rem); }
-  .cabeza-equipo h1 { font-size: clamp(2.6rem, 8vw, 7.5rem); margin-bottom: 0.3em; }
+  .cabeza-equipo h1 { font-size: clamp(2.2rem, 5.6vw, 5.2rem); max-width: 18ch; margin-bottom: 0.3em; }
   .cabeza-equipo :global(.foto-equipo) { aspect-ratio: 21 / 9; border-radius: var(--radio-grande); view-transition-name: foto-equipo; }
   @media (max-width: 767px) { .cabeza-equipo :global(.foto-equipo) { aspect-ratio: 4 / 3; } }
   .migas { font-size: 0.9rem; margin-bottom: 1.5rem; color: var(--color-tinta-suave); }

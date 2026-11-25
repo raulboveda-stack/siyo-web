@@ -1,12 +1,12 @@
 import { test, expect } from '@playwright/test';
 
 const tipos = [
-  { slug: 'sillones-dentales', titulo: 'Sillones dentales' },
-  { slug: 'autoclaves', titulo: 'Autoclaves' },
-  { slug: 'radiologia-dental', titulo: 'Radiología dental' },
-  { slug: 'compresores', titulo: 'Compresores' },
-  { slug: 'aspiracion', titulo: 'Aspiración' },
-  { slug: 'instrumental-rotatorio', titulo: 'Instrumental rotatorio' },
+  { slug: 'sillones-dentales', titulo: 'Sillones dentales', h1: 'Reparación de sillones dentales en Logroño' },
+  { slug: 'autoclaves', titulo: 'Autoclaves', h1: 'Reparación de autoclaves en Logroño' },
+  { slug: 'radiologia-dental', titulo: 'Radiología dental', h1: 'Servicio técnico de radiología dental en Logroño' },
+  { slug: 'compresores', titulo: 'Compresores', h1: 'Reparación de compresores dentales en Logroño' },
+  { slug: 'aspiracion', titulo: 'Aspiración', h1: 'Reparación de aspiración dental en Logroño' },
+  { slug: 'instrumental-rotatorio', titulo: 'Instrumental rotatorio', h1: 'Reparación de instrumental rotatorio en Logroño' },
 ];
 
 test('el índice lista los 6 tipos en orden', async ({ page }) => {
@@ -17,11 +17,11 @@ test('el índice lista los 6 tipos en orden', async ({ page }) => {
   expect(hrefs).toEqual(tipos.map((t) => `/servicio-tecnico/${t.slug}/`));
 });
 
-for (const { slug, titulo } of tipos) {
+for (const { slug, titulo, h1 } of tipos) {
   test(`página de ${slug}`, async ({ page }) => {
     const res = await page.goto(`/servicio-tecnico/${slug}/`);
     expect(res?.status()).toBe(200);
-    await expect(page.locator('h1')).toHaveText(titulo);
+    await expect(page.locator('h1')).toHaveText(h1);
     await expect(page.locator(`main a[href="/contacto/?motivo=averia&equipo=${slug}"]`).first()).toBeVisible();
 
     const wa = await page.locator('main a[href^="https://wa.me/"]').first().getAttribute('href');
@@ -50,4 +50,16 @@ test('cada tarjeta muestra su número', async ({ page }) => {
   await page.goto('/servicio-tecnico/');
   const numeros = await page.locator('[data-tipos-equipo] .tarjeta__numero').allTextContents();
   expect(numeros.map((n) => n.trim())).toEqual(['01', '02', '03', '04', '05', '06']);
+});
+
+test('cada página de equipo declara su servicio (schema Service) enlazado a la empresa', async ({ page }) => {
+  for (const { slug } of tipos) {
+    await page.goto(`/servicio-tecnico/${slug}/`);
+    const bloques = (await page.locator('script[type="application/ld+json"]').allTextContents()).map((b) => JSON.parse(b));
+    const servicio = bloques.find((ld) => ld['@type'] === 'Service');
+    expect(servicio, slug).toBeTruthy();
+    expect(servicio.url).toMatch(new RegExp(`/servicio-tecnico/${slug}/$`));
+    expect(servicio.provider['@id']).toMatch(/#empresa$/);
+    expect(servicio.name).toBe(tipos.find((t) => t.slug === slug)!.h1);
+  }
 });

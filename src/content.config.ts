@@ -32,6 +32,8 @@ const tiposEquipo = defineCollection({
       titulo: z.string(),
       resumen: z.string(),
       seoTitulo: z.string().max(70),
+      // Titular visible (H1): orientado a la búsqueda local, p. ej. "Reparación de autoclaves en Logroño".
+      h1: z.string().max(80),
       seoDescripcion: z.string().max(170),
       icono: z.enum(['sillon', 'autoclave', 'rayos', 'compresor', 'aspiracion', 'turbina']),
       orden: z.number().int(),

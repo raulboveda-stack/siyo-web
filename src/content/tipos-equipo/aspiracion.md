@@ -2,6 +2,7 @@
 titulo: Aspiración
 resumen: Reparación de motores de aspiración, separadores y sistemas de vacío.
 seoTitulo: Reparación de aspiración dental en Logroño y La Rioja | SIYO Dental
+h1: "Reparación de aspiración dental en Logroño"
 seoDescripcion: Servicio técnico de sistemas de aspiración dental en La Rioja. Motores de aspiración, separadores de amalgama, filtros y pérdida de succión.
 icono: aspiracion
 orden: 5

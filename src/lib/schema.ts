@@ -5,18 +5,25 @@ export function urlAbsoluta(ruta: string, siteUrl: string): string {
   return new URL(ruta, siteUrl).href;
 }
 
+const zonas = (empresa: Empresa) => empresa.zonaServicio.map((name) => ({ '@type': 'AdministrativeArea', name }));
+
 export function localBusinessJsonLd(empresa: Empresa, siteUrl: string): object {
   const ld: Record<string, unknown> = {
     '@context': 'https://schema.org',
-    '@type': 'LocalBusiness',
+    // Subtipo de LocalBusiness más preciso para un servicio técnico profesional.
+    '@type': 'ProfessionalService',
     '@id': urlAbsoluta('/#empresa', siteUrl),
     name: empresa.nombre,
     description: 'Servicio técnico, reparación y venta de equipos y aparatología dental.',
     url: urlAbsoluta('/', siteUrl),
     telephone: telefonoInternacional(empresa.telefono),
-    image: urlAbsoluta('/favicon.svg', siteUrl),
-    areaServed: empresa.zonaServicio.map((name) => ({ '@type': 'AdministrativeArea', name })),
-    sameAs: [empresa.instagram, empresa.googleMapsUrl],
+    email: empresa.email,
+    logo: urlAbsoluta('/icono-512.png', siteUrl),
+    image: urlAbsoluta('/og-siyo.jpg', siteUrl),
+    areaServed: zonas(empresa),
+    hasMap: empresa.googleMapsUrl,
+    // Cuando exista la URL de la ficha de Google Business, añadirla aquí.
+    sameAs: [empresa.instagram],
   };
   if (empresa.mostrarDireccion) {
     ld.address = {
@@ -29,6 +36,22 @@ export function localBusinessJsonLd(empresa: Empresa, siteUrl: string): object {
     };
   }
   return ld;
+}
+
+export function serviceJsonLd(
+  servicio: { nombre: string; descripcion: string; ruta: string },
+  empresa: Empresa,
+  siteUrl: string,
+): object {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Service',
+    name: servicio.nombre,
+    description: servicio.descripcion,
+    url: urlAbsoluta(servicio.ruta, siteUrl),
+    provider: { '@id': urlAbsoluta('/#empresa', siteUrl) },
+    areaServed: zonas(empresa),
+  };
 }
 
 export function breadcrumbJsonLd(items: { nombre: string; ruta: string }[], siteUrl: string): object {

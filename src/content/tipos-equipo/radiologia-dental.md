@@ -2,6 +2,7 @@
 titulo: Radiología dental
 resumen: Servicio técnico de equipos de rayos X intraorales, panorámicos y escáneres.
 seoTitulo: Servicio técnico de radiología dental en La Rioja | SIYO Dental
+h1: "Servicio técnico de radiología dental en Logroño"
 seoDescripcion: "Reparación, instalación y mantenimiento de equipos de radiología dental en Logroño y La Rioja: rayos X intraorales, ortopantomógrafos y escáneres 3D."
 icono: rayos
 orden: 3

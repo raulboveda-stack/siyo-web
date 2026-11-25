@@ -2,6 +2,7 @@
 titulo: Sillones dentales
 resumen: Reparación, mantenimiento e instalación de sillones y unidades dentales.
 seoTitulo: Reparación de sillones dentales en Logroño y La Rioja | SIYO Dental
+h1: "Reparación de sillones dentales en Logroño"
 seoDescripcion: Servicio técnico de sillones y unidades dentales en La Rioja. Diagnóstico, reparación, mantenimiento preventivo e instalación de equipos nuevos.
 icono: sillon
 orden: 1
