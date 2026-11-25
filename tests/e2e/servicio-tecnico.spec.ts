@@ -32,3 +32,22 @@ for (const { slug, titulo } of tipos) {
     expect(migas.itemListElement).toHaveLength(3);
   });
 }
+
+for (const ruta of ['/servicio-tecnico/', '/']) {
+  test(`cada tarjeta de equipo lleva su foto (${ruta})`, async ({ page }) => {
+    await page.goto(ruta);
+    const tarjetas = page.locator('[data-tipos-equipo] a');
+    await expect(tarjetas).toHaveCount(6);
+    for (const t of await tarjetas.all()) {
+      const slug = (await t.getAttribute('href'))!.split('/').filter(Boolean).pop();
+      await t.scrollIntoViewIfNeeded();
+      await expect(t.locator(`[data-foto-tarjeta="${slug}"] img`)).toBeVisible();
+    }
+  });
+}
+
+test('cada tarjeta muestra su número', async ({ page }) => {
+  await page.goto('/servicio-tecnico/');
+  const numeros = await page.locator('[data-tipos-equipo] .tarjeta__numero').allTextContents();
+  expect(numeros.map((n) => n.trim())).toEqual(['01', '02', '03', '04', '05', '06']);
+});

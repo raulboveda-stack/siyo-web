@@ -37,7 +37,7 @@ const foto = tipo.data.foto;
     ),
   ]}
 >
-  <section class="seccion seccion--salvia">
+  <section class="seccion seccion--noche cabeza-equipo">
     <div class:list={['contenedor', 'cabeza', { 'cabeza--con-foto': foto }]}>
       <div>
         <nav aria-label="Migas de pan" class="migas">
@@ -47,13 +47,14 @@ const foto = tipo.data.foto;
         <h1>{tipo.data.titulo}</h1>
         <p class="intro">{tipo.data.resumen}</p>
         <div class="acciones">
-          <a class="boton boton--primario" href={`/contacto/?motivo=averia&equipo=${tipo.id}`}>Pedir reparación</a>
-          <a class="boton boton--secundario" href={enlaceWhatsApp(empresa.whatsapp, mensaje)} target="_blank" rel="noopener noreferrer">Escríbenos por WhatsApp</a>
+          <a class="boton boton--acento" href={`/contacto/?motivo=averia&equipo=${tipo.id}`}>Pedir reparación</a>
+          <a class="boton boton--contorno" href={enlaceWhatsApp(empresa.whatsapp, mensaje)} target="_blank" rel="noopener noreferrer">Escríbenos por WhatsApp</a>
         </div>
       </div>
       {foto && (
         <FotoConCredito
           data-foto-equipo
+          class="foto-equipo"
           src={foto.src}
           alt={foto.alt}
           credito={foto.credito}
@@ -80,13 +81,15 @@ const foto = tipo.data.foto;
 </Base>
 
 <style>
-  .cabeza--con-foto { display: grid; gap: 2.5rem; grid-template-columns: 1.1fr 1fr; align-items: center; }
-  .cabeza--con-foto :global(.foto) { aspect-ratio: 4 / 3; box-shadow: var(--sombra); }
-  @media (max-width: 860px) { .cabeza--con-foto { grid-template-columns: 1fr; } }
-  .migas { font-size: 0.9rem; margin-bottom: 1.5rem; }
-  .migas a { color: var(--color-antracita); }
-  .cabeza__icono { display: inline-grid; place-items: center; width: 64px; height: 64px; border-radius: 16px; background: var(--color-blanco); color: var(--color-verde); margin-bottom: 1rem; }
-  .intro { font-size: 1.15rem; max-width: 60ch; }
+  /* Cabecera editorial: título grande y foto a todo el ancho, destino de la transición desde la tarjeta. */
+  .cabeza--con-foto { display: grid; gap: clamp(1.8rem, 4vw, 3rem); }
+  .cabeza-equipo h1 { font-size: clamp(2.6rem, 8vw, 7.5rem); margin-bottom: 0.3em; }
+  .cabeza-equipo :global(.foto-equipo) { aspect-ratio: 21 / 9; border-radius: var(--radio-grande); view-transition-name: foto-equipo; }
+  @media (max-width: 767px) { .cabeza-equipo :global(.foto-equipo) { aspect-ratio: 4 / 3; } }
+  .migas { font-size: 0.9rem; margin-bottom: 1.5rem; color: var(--color-tinta-suave); }
+  .cabeza-equipo .migas a { color: var(--color-tinta); }
+  .cabeza__icono { display: inline-grid; place-items: center; width: 64px; height: 64px; border-radius: 16px; background: var(--color-noche-2); color: var(--color-acento); margin-bottom: 1rem; }
+  .intro { font-size: 1.15rem; max-width: 60ch; color: var(--color-tinta-suave); }
   .acciones { display: flex; flex-wrap: wrap; gap: 0.8rem; margin-top: 1.5rem; }
   .prosa { max-width: 75ch; }
   .prosa :global(h2) { font-size: 1.5rem; margin-top: 1.6em; }

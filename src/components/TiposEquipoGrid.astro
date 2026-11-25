@@ -1,36 +1,74 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import IconoEquipo from './IconoEquipo.astro';
+import FotoConCredito from './FotoConCredito.astro';
 
 interface Props {
   tipos: CollectionEntry<'tiposEquipo'>[];
 }
 const { tipos } = Astro.props;
 ---
-<ul class="rejilla" data-tipos-equipo>
-  {tipos.map((t) => (
-    <li>
+<ul class="pila" data-tipos-equipo>
+  {tipos.map((t, i) => (
+    <li class="pila__item">
       <a class="tarjeta" href={`/servicio-tecnico/${t.id}/`}>
-        <span class="tarjeta__icono"><IconoEquipo nombre={t.data.icono} /></span>
-        <span class="tarjeta__titulo">{t.data.titulo}</span>
-        <span class="tarjeta__resumen">{t.data.resumen}</span>
-        <span class="tarjeta__mas" aria-hidden="true">Ver más →</span>
+        <span class="tarjeta__texto">
+          <span class="tarjeta__numero">{String(i + 1).padStart(2, '0')}</span>
+          <span class="tarjeta__titulo">{t.data.titulo}</span>
+          <span class="tarjeta__resumen">{t.data.resumen}</span>
+          <span class="tarjeta__mas" aria-hidden="true">Ver más <span class="tarjeta__flecha">→</span></span>
+        </span>
+        {t.data.foto ? (
+          <FotoConCredito
+            class="tarjeta__foto"
+            data-foto-tarjeta={t.id}
+            src={t.data.foto.src}
+            alt={t.data.foto.alt}
+            sizes="(max-width: 767px) 100vw, 40vw"
+            anchos={[480, 800, 1200]}
+          />
+        ) : (
+          <span class="tarjeta__icono"><IconoEquipo nombre={t.data.icono} /></span>
+        )}
       </a>
     </li>
   ))}
 </ul>
 
+<script>
+  import '../scripts/transicion-foto';
+</script>
+
 <style>
-  .rejilla { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); }
+  .pila { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; }
   .tarjeta {
-    display: grid; gap: 0.5rem; height: 100%; padding: 1.5rem;
-    background: var(--color-blanco); border: 1px solid var(--color-borde); border-radius: var(--radio);
-    color: var(--color-antracita); text-decoration: none;
-    transition: box-shadow 0.2s, transform 0.2s, border-color 0.2s;
+    display: grid; gap: 1.2rem; height: 100%; padding: 1rem;
+    background: var(--color-noche); color: var(--color-tinta); text-decoration: none;
+    border: 1px solid var(--color-linea-noche); border-radius: var(--radio-grande);
   }
-  .tarjeta:hover { box-shadow: var(--sombra); transform: translateY(-3px); border-color: var(--color-verde-claro); }
-  .tarjeta__icono { display: inline-grid; place-items: center; width: 52px; height: 52px; border-radius: 12px; background: var(--color-salvia); color: var(--color-verde); }
-  .tarjeta__titulo { font-weight: 750; font-size: 1.15rem; }
-  .tarjeta__resumen { font-size: 0.95rem; }
-  .tarjeta__mas { color: var(--color-verde); font-weight: 700; font-size: 0.9rem; margin-top: auto; }
+  .tarjeta__texto { display: grid; gap: 0.5rem; align-content: start; padding: 0.4rem 0.4rem 0.2rem; }
+  .tarjeta__numero { font-size: 0.85rem; font-weight: 600; letter-spacing: 0.18em; color: var(--color-acento); }
+  .tarjeta__titulo { font-weight: 780; font-size: clamp(1.6rem, 3.6vw, 3.2rem); letter-spacing: -0.035em; line-height: 1.02; }
+  .tarjeta__resumen { color: var(--color-tinta-suave); max-width: 44ch; }
+  .tarjeta__mas { color: var(--color-acento); font-weight: 700; margin-top: 0.4rem; }
+  .tarjeta__flecha { display: inline-block; transition: transform 0.4s var(--curva); }
+  .tarjeta:hover .tarjeta__flecha, .tarjeta:focus-visible .tarjeta__flecha { transform: translateX(0.4rem); }
+  .tarjeta :global(.tarjeta__foto) { aspect-ratio: 16 / 10; border-radius: calc(var(--radio-grande) - 0.6rem); }
+  .tarjeta :global(.tarjeta__foto img) { transition: transform 0.9s var(--curva); }
+  .tarjeta:hover :global(.tarjeta__foto img), .tarjeta:focus-visible :global(.tarjeta__foto img) { transform: scale(1.06); }
+  .tarjeta__icono { display: inline-grid; place-items: center; width: 64px; height: 64px; border-radius: 16px; background: var(--color-noche-2); color: var(--color-acento); }
+
+  /* Escritorio: tarjetas horizontales que se apilan al hacer scroll. */
+  @media (min-width: 768px) {
+    .pila { gap: 1.5rem; }
+    .pila__item { position: sticky; top: calc(96px + var(--desfase, 0rem)); }
+    .pila__item:nth-child(2) { --desfase: 1.25rem; }
+    .pila__item:nth-child(3) { --desfase: 2.5rem; }
+    .pila__item:nth-child(4) { --desfase: 3.75rem; }
+    .pila__item:nth-child(5) { --desfase: 5rem; }
+    .pila__item:nth-child(6) { --desfase: 6.25rem; }
+    .tarjeta { grid-template-columns: 1fr 1.1fr; align-items: stretch; padding: 1.25rem; box-shadow: 0 -18px 40px -24px rgb(0 0 0 / 0.55); }
+    .tarjeta__texto { padding: 1.2rem 1rem; align-content: space-between; }
+    .tarjeta :global(.tarjeta__foto) { aspect-ratio: 16 / 9; }
+  }
 </style>
