@@ -63,5 +63,12 @@ test.describe('con reduced motion', () => {
 test('las secciones de la portada están numeradas', async ({ page }) => {
   await page.goto('/');
   const textos = await page.locator('main .numero-seccion').allTextContents();
-  expect(textos.map((t) => t.trim().slice(0, 2))).toEqual(['01', '02', '03']);
+  expect(textos.map((t) => t.trim().slice(0, 2))).toEqual(['01', '02', '03', '04']);
+});
+
+test("la portada explica cómo trabajamos en 4 pasos", async ({ page }) => {
+  await page.goto("/");
+  const pasos = page.locator("[data-como-trabajamos] li");
+  await expect(pasos).toHaveCount(4);
+  await expect(pasos.first()).toContainText("Nos cuentas la avería");
 });

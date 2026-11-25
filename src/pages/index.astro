@@ -9,6 +9,7 @@ import { localBusinessJsonLd } from '../lib/schema';
 import { tiposEquipoOrdenados } from '../lib/contenido';
 import FotoConCredito from '../components/FotoConCredito.astro';
 import Marquee from '../components/Marquee.astro';
+import ComoTrabajamos from '../components/ComoTrabajamos.astro';
 import fotoVenta from '../assets/fotos/gabinete-lupas.jpg';
 
 const empresa = await obtenerEmpresa();
@@ -35,6 +36,8 @@ const site = Astro.site!.href;
     <TiposEquipoGrid tipos={tipos} />
   </section>
 
+  <ComoTrabajamos numero="02" />
+
   <section class="seccion seccion--noche">
     <div class="contenedor venta">
       <FotoConCredito
@@ -45,7 +48,7 @@ const site = Astro.site!.href;
         sizes="(max-width: 767px) 100vw, 45vw"
       />
       <div class="revelar">
-        <p class="numero-seccion">02 / Venta de equipos</p>
+        <p class="numero-seccion">03 / Venta de equipos</p>
         <h2>¿Vas a abrir o <span class="acento">renovar</span> tu clínica?</h2>
         <p>Te asesoramos para elegir el equipo adecuado, te preparamos un presupuesto a medida y nos encargamos de la instalación y del mantenimiento posterior.</p>
         <a class="boton boton--acento" href="/contacto/?motivo=presupuesto">Pedir presupuesto</a>
@@ -54,7 +57,7 @@ const site = Astro.site!.href;
   </section>
 
   <Resenas />
-  <ZonaServicio empresa={empresa} numero="03" />
+  <ZonaServicio empresa={empresa} numero="04" />
 </Base>
 
 <style>

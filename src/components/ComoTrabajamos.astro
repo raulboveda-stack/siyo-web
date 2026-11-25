@@ -1,0 +1,41 @@
+---
+interface Props {
+  /** Número de sección editorial ("02"); sin él se muestra como sección normal. */
+  numero?: string;
+}
+const { numero } = Astro.props;
+const pasos = [
+  { titulo: 'Nos cuentas la avería', texto: 'Por teléfono, WhatsApp o con el formulario. Si puedes, envíanos una foto o un vídeo.' },
+  { titulo: 'Diagnóstico y presupuesto', texto: 'Valoramos la avería y te damos presupuesto antes de intervenir.' },
+  { titulo: 'Reparación', texto: 'En tu clínica o en nuestro taller de Logroño, según el equipo y la avería.' },
+  { titulo: 'Seguimiento', texto: 'Te proponemos un mantenimiento preventivo para evitar la próxima parada.' },
+];
+---
+<section class="seccion seccion--salvia">
+  <div class="contenedor">
+    <div class="revelar">
+      {numero && <p class="numero-seccion">{numero} / Cómo trabajamos</p>}
+      <h2>De la avería a tu consulta <span class="acento">funcionando</span></h2>
+    </div>
+    <ol class="pasos" data-como-trabajamos>
+      {pasos.map((p) => (
+        <li class="revelar"><h3>{p.titulo}</h3><p>{p.texto}</p></li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .pasos {
+    list-style: none; counter-reset: paso; margin: 2rem 0 0; padding: 0;
+    display: grid; gap: 1.2rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  }
+  .pasos li { counter-increment: paso; background: var(--color-blanco); border-radius: var(--radio-grande); padding: 1.6rem; }
+  .pasos li::before {
+    content: '0' counter(paso) / '';
+    display: block; margin-bottom: 1rem;
+    font-size: clamp(2.4rem, 4vw, 3.4rem); font-weight: 300; letter-spacing: -0.04em; line-height: 1; color: var(--color-verde);
+  }
+  .pasos h3 { margin-bottom: 0.4rem; }
+  .pasos p { margin: 0; }
+</style>
