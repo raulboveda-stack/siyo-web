@@ -35,3 +35,33 @@ test('menciona la zona de servicio', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('[data-seccion="zona"]')).toContainText('La Rioja');
 });
+
+test('el hero muestra una foto', async ({ page }) => {
+  await page.goto('/');
+  const img = page.locator('[data-hero-foto] img');
+  await expect(img).toBeVisible();
+  expect((await img.getAttribute('alt'))?.trim()).toBeTruthy();
+});
+
+test('el marquee lista los servicios una vez para lectores de pantalla', async ({ page }) => {
+  await page.goto('/');
+  const marquee = page.locator('[data-marquee]');
+  for (const t of ['Reparación', 'Mantenimiento', 'Venta']) await expect(marquee).toContainText(t);
+  await expect(marquee.locator('[aria-hidden="true"]')).toHaveCount(1);
+});
+
+test.describe('con reduced motion', () => {
+  test.use({ reducedMotion: 'reduce' });
+  test('el marquee no se mueve', async ({ page }) => {
+    await page.goto('/');
+    const nombres = await page.locator('[data-marquee-pista]').evaluateAll((els) => els.map((e) => getComputedStyle(e).animationName));
+    expect(nombres.length).toBeGreaterThan(0);
+    for (const n of nombres) expect(n).toBe('none');
+  });
+});
+
+test('las secciones de la portada están numeradas', async ({ page }) => {
+  await page.goto('/');
+  const textos = await page.locator('main .numero-seccion').allTextContents();
+  expect(textos.map((t) => t.trim().slice(0, 2))).toEqual(['01', '02', '03']);
+});

@@ -38,6 +38,10 @@ p { margin: 0 0 1em; }
 .boton--secundario { background: var(--color-blanco); color: var(--color-verde); }
 .boton--secundario:hover { background: var(--color-verde); color: var(--color-blanco); }
 .boton:hover { transform: translateY(-1px); }
+.boton--acento { background: var(--color-acento); border-color: var(--color-acento); color: var(--color-noche); }
+.boton--acento:hover { background: var(--color-tinta); border-color: var(--color-tinta); }
+.boton--contorno { background: transparent; border-color: var(--color-linea-noche); color: var(--color-tinta); }
+.boton--contorno:hover { border-color: var(--color-acento); color: var(--color-acento); }
 
 :focus-visible { outline: 3px solid var(--color-verde); outline-offset: 3px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

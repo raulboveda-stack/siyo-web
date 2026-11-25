@@ -3,14 +3,15 @@ import type { Empresa } from '../lib/tipos';
 
 interface Props {
   empresa: Empresa;
+  numero?: string;
 }
-const { empresa } = Astro.props;
+const { empresa, numero } = Astro.props;
 ---
 <section class="seccion seccion--salvia" data-seccion="zona">
   <div class="contenedor zona">
-    <div>
-      <p class="etiqueta">Dónde trabajamos</p>
-      <h2>Cerca de tu clínica</h2>
+    <div class="revelar">
+      {numero ? <p class="numero-seccion">{numero} / Dónde trabajamos</p> : <p class="etiqueta">Dónde trabajamos</p>}
+      <h2>Cerca de tu <span class="acento">clínica</span></h2>
       <p>
         Estamos en {empresa.direccion.localidad} y damos servicio a clínicas y laboratorios dentales de
         {' '}{empresa.zonaServicio.join(', ')}.

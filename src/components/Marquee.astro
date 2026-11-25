@@ -1,0 +1,35 @@
+---
+interface Props {
+  items: string[];
+}
+const { items } = Astro.props;
+---
+<div class="marquee" data-marquee>
+  <div class="marquee__pista" data-marquee-pista>
+    <ul class="marquee__lista">{items.map((i) => <li>{i}</li>)}</ul>
+    <ul class="marquee__lista" aria-hidden="true">{items.map((i) => <li>{i}</li>)}</ul>
+  </div>
+</div>
+
+<style>
+  .marquee { overflow: hidden; background: var(--color-acento); color: var(--color-noche); padding-block: clamp(0.9rem, 2vw, 1.4rem); }
+  .marquee__pista { display: flex; width: max-content; }
+  .marquee__lista { display: flex; list-style: none; margin: 0; padding: 0; }
+  .marquee__lista li {
+    display: flex; align-items: center; white-space: nowrap;
+    font-size: clamp(1.4rem, 3.4vw, 2.8rem); font-weight: 780; letter-spacing: -0.03em;
+  }
+  .marquee__lista li::after { content: '✳'; font-size: 0.6em; margin-inline: clamp(1rem, 2.5vw, 2.2rem); }
+  .marquee__lista li:nth-child(even) { font-family: var(--fuente-acento); font-style: italic; font-weight: 400; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .marquee__pista { animation: desplazar 38s linear infinite; }
+    .marquee:hover .marquee__pista, .marquee:focus-within .marquee__pista { animation-play-state: paused; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .marquee__lista { flex-wrap: wrap; row-gap: 0.4rem; padding-inline: 1.25rem; }
+    .marquee__lista[aria-hidden='true'] { display: none; }
+    .marquee__pista { width: auto; }
+  }
+  @keyframes desplazar { to { transform: translateX(-50%); } }
+</style>
