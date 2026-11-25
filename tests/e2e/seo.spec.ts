@@ -47,11 +47,11 @@ test('cada página tiene título, descripción y canonical únicos y JSON-LD vá
   }
 });
 
-test('la portada declara un LocalBusiness', async ({ page }) => {
+test('la portada declara el negocio local (ProfessionalService, subtipo de LocalBusiness)', async ({ page }) => {
   await page.goto('/');
   const bloques = await page.locator('script[type="application/ld+json"]').allTextContents();
   const tipos = bloques.map((b) => JSON.parse(b)['@type']);
-  expect(tipos).toContain('LocalBusiness');
+  expect(tipos).toContain('ProfessionalService');
 });
 
 test('seguridad: CSP por hashes, enlaces externos seguros y sin violaciones de CSP', async ({ page }) => {

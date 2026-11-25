@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Hero from '../components/Hero.astro';
-import TiposEquipoGrid from '../components/TiposEquipoGrid.astro';
+import CarruselTrabajos from '../components/CarruselTrabajos.astro';
 import Resenas from '../components/Resenas.astro';
 import ZonaServicio from '../components/ZonaServicio.astro';
 import { obtenerEmpresa } from '../lib/empresa';
@@ -25,16 +25,7 @@ const site = Astro.site!.href;
   <Hero empresa={empresa} />
   <Marquee items={['Reparación', 'Mantenimiento', 'Venta e instalación', 'Sillones', 'Autoclaves', 'Radiología', 'Compresores', 'Aspiración', 'Instrumental rotatorio']} />
 
-  <section class="seccion contenedor">
-    <div class="cabeza-seccion revelar">
-      <div>
-        <p class="numero-seccion">01 / Servicio técnico</p>
-        <h2>Qué <span class="acento">reparamos</span></h2>
-      </div>
-      <a href="/servicio-tecnico/">Ver todo el servicio técnico →</a>
-    </div>
-    <TiposEquipoGrid tipos={tipos} />
-  </section>
+  <CarruselTrabajos tipos={tipos} numero="01" />
 
   <ComoTrabajamos numero="02" />
 
@@ -61,9 +52,6 @@ const site = Astro.site!.href;
 </Base>
 
 <style>
-  .cabeza-seccion { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1rem; margin-bottom: 1.5rem; }
-  .cabeza-seccion h2 { margin: 0; }
-  .cabeza-seccion a { font-weight: 700; }
   .venta { display: grid; gap: clamp(2rem, 5vw, 4rem); grid-template-columns: 1fr 1fr; align-items: center; }
   .venta :global(.foto) { aspect-ratio: 4 / 3; border-radius: var(--radio-grande); }
   .venta p:not(.numero-seccion) { color: var(--color-tinta-suave); }

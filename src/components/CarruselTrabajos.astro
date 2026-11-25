@@ -1,0 +1,125 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import FotoConCredito from './FotoConCredito.astro';
+import IconoEquipo from './IconoEquipo.astro';
+
+interface Props {
+  tipos: CollectionEntry<'tiposEquipo'>[];
+  numero?: string;
+}
+const { tipos, numero } = Astro.props;
+---
+<section class="seccion carrusel" aria-labelledby="titulo-carrusel">
+  <div class="contenedor carrusel__cabeza revelar">
+    <div>
+      {numero && <p class="numero-seccion">{numero} / Servicio técnico</p>}
+      <h2 id="titulo-carrusel">Lo que <span class="acento">reparamos</span></h2>
+    </div>
+    <div class="carrusel__controles">
+      <a class="carrusel__todo" href="/servicio-tecnico/">Ver todo el servicio técnico →</a>
+      <button class="carrusel__flecha" type="button" data-carrusel-anterior aria-controls="carrusel-trabajos" aria-label="Trabajo anterior" disabled>←</button>
+      <button class="carrusel__flecha" type="button" data-carrusel-siguiente aria-controls="carrusel-trabajos" aria-label="Trabajo siguiente">→</button>
+    </div>
+  </div>
+
+  <ul id="carrusel-trabajos" class="carrusel__pista" data-carrusel data-tipos-equipo>
+    {tipos.map((t, i) => (
+      <li class="carrusel__item">
+        <a class="diapositiva" href={`/servicio-tecnico/${t.id}/`}>
+          {t.data.foto ? (
+            <FotoConCredito
+              class="diapositiva__foto"
+              data-foto-tarjeta={t.id}
+              src={t.data.foto.src}
+              alt={t.data.foto.alt}
+              sizes="(max-width: 767px) 80vw, 420px"
+              anchos={[480, 800, 1200]}
+            />
+          ) : (
+            <span class="diapositiva__icono"><IconoEquipo nombre={t.data.icono} /></span>
+          )}
+          <span class="diapositiva__texto">
+            <span class="diapositiva__numero">{String(i + 1).padStart(2, '0')}</span>
+            <span class="diapositiva__titulo">{t.data.titulo}</span>
+            <span class="diapositiva__resumen">{t.data.resumen}</span>
+          </span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<script>
+  import '../scripts/transicion-foto';
+
+  // Flechas del carrusel: avanzan una diapositiva; se desactivan en los extremos.
+  document.querySelectorAll<HTMLElement>('[data-carrusel]').forEach((pista) => {
+    const seccion = pista.closest('section');
+    const anterior = seccion?.querySelector<HTMLButtonElement>('[data-carrusel-anterior]');
+    const siguiente = seccion?.querySelector<HTMLButtonElement>('[data-carrusel-siguiente]');
+    if (!anterior || !siguiente) return;
+
+    const paso = () => {
+      const item = pista.querySelector<HTMLElement>('li');
+      const hueco = parseFloat(getComputedStyle(pista).columnGap) || 0;
+      return item ? item.getBoundingClientRect().width + hueco : pista.clientWidth;
+    };
+    const suave = matchMedia('(prefers-reduced-motion: no-preference)').matches ? 'smooth' : 'auto';
+    const actualizar = () => {
+      anterior.disabled = pista.scrollLeft <= 2;
+      siguiente.disabled = pista.scrollLeft + pista.clientWidth >= pista.scrollWidth - 2;
+    };
+    anterior.addEventListener('click', () => pista.scrollBy({ left: -paso(), behavior: suave }));
+    siguiente.addEventListener('click', () => pista.scrollBy({ left: paso(), behavior: suave }));
+    pista.addEventListener('scroll', actualizar, { passive: true });
+    addEventListener('resize', actualizar);
+    actualizar();
+  });
+</script>
+
+<style>
+  .carrusel { overflow: hidden; }
+  .carrusel__cabeza { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1rem; margin-bottom: 1.6rem; }
+  .carrusel__cabeza h2 { margin: 0; }
+  .carrusel__controles { display: flex; align-items: center; gap: 0.6rem; }
+  .carrusel__todo { font-weight: 700; margin-right: 0.6rem; }
+  .carrusel__flecha {
+    display: inline-grid; place-items: center; width: 48px; height: 48px; cursor: pointer;
+    font: inherit; font-size: 1.2rem; font-weight: 700;
+    background: var(--color-noche); color: var(--color-tinta); border: 0; border-radius: 50%;
+    transition: background-color 0.2s, opacity 0.2s;
+  }
+  .carrusel__flecha:hover:not(:disabled) { background: var(--color-verde); }
+  .carrusel__flecha:disabled { opacity: 0.35; cursor: default; }
+
+  /* Pista: scroll horizontal nativo con imanes (scroll-snap). Se desliza con el dedo, la rueda o el teclado. */
+  .carrusel__pista {
+    --margen: max(1.25rem, (100vw - var(--ancho-max)) / 2);
+    display: flex; gap: 1.1rem; list-style: none; margin: 0; padding: 0 var(--margen) 1rem;
+    overflow-x: auto; overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory; scroll-padding-inline: var(--margen);
+    scrollbar-width: thin; scrollbar-color: var(--color-verde-claro) transparent;
+  }
+  .carrusel__item { flex: 0 0 min(80%, 420px); scroll-snap-align: start; }
+  .diapositiva {
+    display: grid; height: 100%; text-decoration: none; color: var(--color-tinta);
+    background: var(--color-noche); border-radius: var(--radio-grande); overflow: hidden;
+  }
+  .diapositiva :global(.diapositiva__foto) { aspect-ratio: 4 / 3; border-radius: 0; }
+  .diapositiva :global(.diapositiva__foto img) { transition: transform 0.9s var(--curva); }
+  .diapositiva:hover :global(.diapositiva__foto img), .diapositiva:focus-visible :global(.diapositiva__foto img) { transform: scale(1.06); }
+  .diapositiva:focus-visible { outline-color: var(--color-acento); }
+  .diapositiva__icono { display: grid; place-items: center; aspect-ratio: 4 / 3; color: var(--color-acento); background: var(--color-noche-2); }
+  .diapositiva__texto { display: grid; gap: 0.35rem; align-content: start; padding: 1.2rem 1.3rem 1.5rem; }
+  .diapositiva__numero { font-size: 0.8rem; font-weight: 600; letter-spacing: 0.18em; color: var(--color-acento); }
+  .diapositiva__titulo { font-size: clamp(1.4rem, 2.4vw, 1.9rem); font-weight: 780; letter-spacing: -0.03em; line-height: 1.05; }
+  .diapositiva__resumen { color: var(--color-tinta-suave); font-size: 0.95rem; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .carrusel__pista { scroll-behavior: smooth; }
+  }
+  @media (max-width: 767px) {
+    .carrusel__flecha { display: none; }
+    .carrusel__todo { margin-right: 0; }
+  }
+</style>
