@@ -104,6 +104,29 @@ Referencias: OWASP Top 10:2025 (A02 configuración, A03 cadena de suministro, A0
 - npm 11 bloquea los scripts de instalación salvo los aprobados en `allowScripts` (`esbuild`, `workerd`). Revisa cualquier petición nueva con `npm install-scripts ls`.
 - `npm run audit` forma parte de `build:produccion`.
 
+## Diseño y movimiento
+
+El rediseño "Nivel B" ([spec](docs/superpowers/specs/2026-11-25-rediseno-nivel-b-design.md)) sigue el lenguaje de las webs premiadas en 2025-2026 sin librerías de animación.
+La versión anterior está etiquetada como `v0-base`.
+
+| Efecto | Dónde | Técnica |
+|---|---|---|
+| Transiciones entre páginas | `src/styles/global.css` | `@view-transition { navigation: auto; }` (CSS nativo) |
+| Foto de la tarjeta que se convierte en la cabecera del equipo | `src/scripts/transicion-foto.ts` y `[slug].astro` | Evento `pageswap` + `view-transition-name: foto-equipo` |
+| Textos y fotos que se revelan al hacer scroll | Clases `.revelar` y `.revelar-foto` | `animation-timeline: view()` dentro de `@supports` |
+| Titular por palabras y foto del hero | `src/components/Hero.astro` | `@keyframes` + `animation-timeline: scroll()` (parallax) |
+| Franja de servicios en movimiento | `src/components/Marquee.astro` | `@keyframes`; se pausa con el ratón o el foco |
+| Tarjetas apiladas | `src/components/TiposEquipoGrid.astro` | `position: sticky` (solo ≥768px) |
+| Menú a pantalla completa | `src/components/Header.astro` | API `popover` (sin JS) |
+| Cursor y botones magnéticos | `src/scripts/cursor.ts` | Solo con ratón (`pointer: fine`) |
+
+Reglas:
+- Todo es visible por defecto. Si el navegador no soporta un efecto, simplemente no se anima.
+- Con `prefers-reduced-motion: reduce` no hay animaciones, transiciones de página ni cursor propio. Lo comprueban `tests/e2e/movimiento.spec.ts`, `cursor.spec.ts` y `portada.spec.ts`.
+- `tests/e2e/accesibilidad.spec.ts` pasa axe (incluido el contraste) en las páginas principales.
+- Colores en `src/styles/tokens.css`: `--color-noche` (fondo), `--color-tinta` (texto) y `--color-acento` (único acento).
+- Para quitar un efecto, borra su regla o su script; el resto sigue funcionando.
+
 ## Créditos de imágenes
 
 | Archivo | Autor | Licencia |
