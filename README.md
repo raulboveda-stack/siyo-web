@@ -138,6 +138,7 @@ Reglas:
 | `src/assets/fotos/piezas-de-mano.jpg` | [Pexels 6502344](https://www.pexels.com/photo/close-up-shot-of-a-dental-handpieces-6502344/) | Pexels License |
 | `src/assets/fotos/compresor-taller.jpg` | [Pexels 9754814](https://www.pexels.com/photo/an-air-compressor-9754814/) | Pexels License |
 | `src/assets/fotos/aspiracion-eyector.jpg` | [Pexels 13209056](https://www.pexels.com/photo/a-white-and-black-saliva-ejector-on-holder-13209056/) | Pexels License |
+| `src/assets/fotos/gabinete-sillon-oscuro.jpg` | [Pavel Danilyuk / Pexels 6812453](https://www.pexels.com/photo/a-dental-equipment-in-the-clinic-6812453/) | Pexels License |
 
 Son imágenes ilustrativas provisionales, sin crédito visible en la web (las licencias no lo exigen); se sustituirán por fotos propias de SIYO.
 Para añadir foto a un tipo de equipo, rellena el bloque `foto:` del Markdown en `src/content/tipos-equipo/`.

@@ -2,7 +2,7 @@
 import { enlaceTel, enlaceWhatsApp, formatoVisible } from '../lib/telefono';
 import type { Empresa } from '../lib/tipos';
 import FotoConCredito from './FotoConCredito.astro';
-import fotoHero from '../assets/fotos/gabinete-sillon-azul.jpg';
+import fotoHero from '../assets/fotos/gabinete-sillon-oscuro.jpg';
 
 interface Props {
   empresa: Empresa;
@@ -33,7 +33,7 @@ const palabras = ['Servicio', 'técnico', 'y', 'equipamiento', 'dental', 'en'];
       data-hero-foto
       class="hero__foto"
       src={fotoHero}
-      alt="Gabinete dental con sillón azul y unidad de tratamiento"
+      alt="Gabinete dental moderno con sillón negro y unidad de tratamiento"
       sizes="(max-width: 860px) 100vw, 42vw"
       prioritaria
     />
@@ -50,7 +50,7 @@ const palabras = ['Servicio', 'técnico', 'y', 'equipamiento', 'dental', 'en'];
   .hero__acciones { display: flex; flex-wrap: wrap; gap: 0.8rem; margin: 1.6rem 0 1.2rem; }
   .hero__contacto { display: flex; gap: 0.6rem; font-weight: 700; margin: 0; }
   .hero :global(.hero__foto) { aspect-ratio: 4 / 5; border-radius: var(--radio-grande); }
-  .hero :global(.hero__foto img) { transform: scale(1.12); }
+  .hero :global(.hero__foto img) { transform: scale(1.12); object-position: 52% 50%; }
 
   @media (prefers-reduced-motion: no-preference) {
     .palabra { animation: palabra-entra 0.9s var(--curva) both; }

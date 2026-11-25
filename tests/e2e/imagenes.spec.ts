@@ -35,3 +35,12 @@ test('las imágenes cargan correctamente', async ({ page }) => {
     await expect.poll(() => img.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0)).toBe(true);
   }
 });
+
+test('el hero no repite la foto de la tarjeta de sillones', async ({ page }) => {
+  await page.goto('/');
+  const base = (src: string | null) => (src ?? '').split('/').pop()!.split('.')[0];
+  const hero = base(await page.locator('[data-hero-foto] img').getAttribute('src'));
+  const sillones = base(await page.locator('[data-foto-tarjeta="sillones-dentales"] img').getAttribute('src'));
+  expect(hero).toBeTruthy();
+  expect(hero).not.toBe(sillones);
+});
