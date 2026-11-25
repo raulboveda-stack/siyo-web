@@ -1,5 +1,14 @@
 ---
-import logo from '../assets/logo-siyo.svg?raw';
+import logoBruto from '../assets/logo-siyo.svg?raw';
+import { enlaceTel, enlaceWhatsApp, formatoVisible } from '../lib/telefono';
+import type { Empresa } from '../lib/tipos';
+
+interface Props {
+  empresa: Empresa;
+}
+const { empresa } = Astro.props;
+// El negro del logo pasa a currentColor para que se lea sobre el fondo oscuro.
+const logo = logoBruto.replaceAll('#1d1d1b', 'currentColor');
 
 const enlaces = [
   { href: '/servicio-tecnico/', texto: 'Servicio técnico' },
@@ -11,7 +20,7 @@ const actual = Astro.url.pathname;
 <header class="cabecera">
   <div class="contenedor cabecera__fila">
     <a href="/" class="cabecera__logo" aria-label="SIYO Dental, inicio" set:html={logo} />
-    <nav aria-label="Principal">
+    <nav aria-label="Principal" class="cabecera__nav">
       <ul class="cabecera__menu">
         {enlaces.map((e) => (
           <li><a href={e.href} aria-current={actual.startsWith(e.href) ? 'page' : undefined}>{e.texto}</a></li>
@@ -19,21 +28,93 @@ const actual = Astro.url.pathname;
       </ul>
     </nav>
     <slot name="accion" />
+    <button class="cabecera__boton" type="button" popovertarget="menu-principal" data-menu-boton>
+      <span class="cabecera__hamburguesa" aria-hidden="true"><span></span><span></span></span>
+      Menú
+    </button>
   </div>
 </header>
 
+<div id="menu-principal" popover class="panel" data-menu>
+  <div class="contenedor panel__interior">
+    <div class="panel__cabeza">
+      <span class="panel__logo" aria-hidden="true" set:html={logo} />
+      <button class="cabecera__boton" type="button" popovertarget="menu-principal" popovertargetaction="hide">Cerrar</button>
+    </div>
+    <nav aria-label="Menú">
+      <ol class="panel__lista">
+        <li><a href="/">Inicio</a></li>
+        {enlaces.map((e) => (
+          <li><a href={e.href} aria-current={actual.startsWith(e.href) ? 'page' : undefined}>{e.texto}</a></li>
+        ))}
+      </ol>
+    </nav>
+    <div class="panel__contacto">
+      <p class="numero-seccion">¿Una avería? Llámanos</p>
+      <a class="panel__tel" href={enlaceTel(empresa.telefono)}>{formatoVisible(empresa.telefono)}</a>
+      <a href={enlaceWhatsApp(empresa.whatsapp, 'Hola, os escribo desde la web de SIYO Dental.')} target="_blank" rel="noopener noreferrer">WhatsApp</a>
+    </div>
+  </div>
+</div>
+
 <style>
-  .cabecera { position: sticky; top: 0; z-index: 20; background: rgb(255 255 255 / 0.94); backdrop-filter: blur(10px); border-bottom: 1px solid var(--color-borde); }
-  .cabecera__fila { display: flex; align-items: center; gap: 1.5rem; min-height: 72px; }
-  .cabecera__logo { width: 124px; flex-shrink: 0; }
-  nav { margin-left: auto; }
-  .cabecera__menu { display: flex; gap: clamp(0.8rem, 2.5vw, 2rem); list-style: none; margin: 0; padding: 0; }
-  .cabecera__menu a { color: var(--color-antracita); text-decoration: none; font-weight: 600; font-size: 0.95rem; }
-  .cabecera__menu a:hover, .cabecera__menu a[aria-current='page'] { color: var(--color-verde); }
+  .cabecera {
+    position: sticky; top: 0; z-index: 20;
+    background: rgb(15 26 20 / 0.86); color: var(--color-tinta);
+    backdrop-filter: blur(14px); border-bottom: 1px solid var(--color-linea-noche);
+  }
+  .cabecera__fila { display: flex; align-items: center; gap: 1.5rem; min-height: 76px; }
+  .cabecera__logo { width: 116px; flex-shrink: 0; color: var(--color-tinta); }
+  .cabecera__nav { margin-left: auto; }
+  .cabecera__menu { display: flex; gap: clamp(0.8rem, 2.5vw, 2.2rem); list-style: none; margin: 0; padding: 0; }
+  .cabecera__menu a { color: var(--color-tinta); text-decoration: none; font-weight: 600; font-size: 0.95rem; }
+  .cabecera__menu a:hover, .cabecera__menu a[aria-current='page'] { color: var(--color-acento); }
+
+  .cabecera__boton {
+    display: inline-flex; align-items: center; gap: 0.6rem; min-height: 44px; padding: 0.5rem 1rem;
+    font: inherit; font-weight: 700; font-size: 0.9rem; color: var(--color-tinta); cursor: pointer;
+    background: transparent; border: 1.5px solid var(--color-linea-noche); border-radius: var(--radio-pill);
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .cabecera__boton:hover { border-color: var(--color-acento); color: var(--color-acento); }
+  .cabecera__hamburguesa { display: grid; gap: 5px; width: 18px; }
+  .cabecera__hamburguesa span { height: 2px; background: currentColor; border-radius: 2px; }
+  .cabecera__hamburguesa span:last-child { width: 65%; justify-self: end; }
+
+  /* Panel a pantalla completa (API popover: sin JS, Esc y foco gestionados por el navegador) */
+  .panel {
+    position: fixed; inset: 0; width: 100%; height: 100dvh; max-width: none; max-height: none;
+    margin: 0; padding: 0; border: 0; overflow-y: auto;
+    background: var(--color-noche); color: var(--color-tinta);
+  }
+  .panel__interior { display: grid; gap: 2.5rem; align-content: start; padding-block: 1rem 3rem; min-height: 100%; }
+  .panel__cabeza { display: flex; justify-content: space-between; align-items: center; min-height: 60px; }
+  .panel__logo { width: 116px; color: var(--color-tinta); }
+  .panel__lista { list-style: none; margin: 0; padding: 0; counter-reset: menu; display: grid; gap: 0.2rem; }
+  .panel__lista li { counter-increment: menu; border-bottom: 1px solid var(--color-linea-noche); }
+  .panel__lista a {
+    display: flex; align-items: baseline; gap: 1rem; padding-block: 0.6rem;
+    font-size: clamp(2.2rem, 8vw, 5.5rem); font-weight: 780; letter-spacing: -0.04em; line-height: 1.05;
+    color: var(--color-tinta); text-decoration: none; transition: color 0.25s, transform 0.4s var(--curva);
+  }
+  .panel__lista a::before {
+    content: '0' counter(menu); font-size: 0.85rem; font-weight: 600; letter-spacing: 0.15em; color: var(--color-acento);
+  }
+  .panel__lista a:hover, .panel__lista a:focus-visible, .panel__lista a[aria-current='page'] { color: var(--color-acento); transform: translateX(0.4rem); }
+  .panel__contacto { display: grid; gap: 0.5rem; justify-items: start; }
+  .panel__contacto a { color: var(--color-acento); font-weight: 700; }
+  .panel__tel { font-size: clamp(1.8rem, 5vw, 3rem); font-weight: 800; letter-spacing: -0.03em; text-decoration: none; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .panel { transition: opacity 0.45s var(--curva), transform 0.55s var(--curva), overlay 0.55s allow-discrete, display 0.55s allow-discrete; }
+    .panel:not(:popover-open) { opacity: 0; transform: translateY(-3%); }
+    @starting-style { .panel:popover-open { opacity: 0; transform: translateY(-3%); } }
+  }
+
   @media (max-width: 767px) {
-    .cabecera__fila { flex-wrap: wrap; gap: 0.25rem 1rem; padding-block: 0.6rem; }
-    .cabecera__logo { width: 104px; }
-    nav { margin-left: 0; width: 100%; overflow-x: auto; }
-    .cabecera__menu { gap: 1.2rem; font-size: 0.9rem; }
+    .cabecera__fila { min-height: 64px; gap: 1rem; }
+    .cabecera__logo { width: 100px; }
+    .cabecera__nav { display: none; }
+    .cabecera__boton[data-menu-boton] { margin-left: auto; }
   }
 </style>

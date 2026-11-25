@@ -33,7 +33,7 @@ const tokenAnalitica = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN as string | und
   </head>
   <body>
     <a class="sr-only" href="#contenido">Saltar al contenido</a>
-    <Header>
+    <Header empresa={empresa}>
       <a slot="accion" class="boton boton--primario cabecera__tel" href={enlaceTel(empresa.telefono)}>
         {formatoVisible(empresa.telefono)}
       </a>
@@ -47,6 +47,7 @@ const tokenAnalitica = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN as string | und
 </html>
 
 <style>
-  .cabecera__tel { padding: 0.6rem 1.1rem; font-size: 0.95rem; }
+  .cabecera__tel { padding: 0.6rem 1.1rem; font-size: 0.95rem; background: var(--color-acento); border-color: var(--color-acento); color: var(--color-noche); }
+  .cabecera__tel:hover { background: var(--color-tinta); border-color: var(--color-tinta); color: var(--color-noche); }
   @media (max-width: 767px) { .cabecera__tel { display: none; } }
 </style>
