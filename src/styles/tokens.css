@@ -7,13 +7,25 @@
   --color-verde-claro: #5fa56f;
   --color-borde: #cfdccf;
 
+  /* Rediseño nivel B: fondo oscuro con un único acento */
+  --color-noche: #0f1a14;
+  --color-noche-2: #16251c;
+  --color-tinta: #e8efe9;
+  --color-tinta-suave: #b9c7bd;
+  --color-acento: #7ccf8e;
+  --color-linea-noche: rgb(232 239 233 / 0.16);
+
   --fuente: 'Manrope Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --fuente-acento: 'Instrument Serif', Georgia, 'Times New Roman', serif;
 
   --radio: 14px;
+  --radio-grande: 28px;
   --radio-pill: 999px;
   --sombra: 0 10px 30px -12px rgb(31 77 58 / 0.25);
 
-  --ancho-max: 1180px;
-  --espacio-seccion: clamp(3.5rem, 8vw, 6.5rem);
+  --curva: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --ancho-max: 1280px;
+  --espacio-seccion: clamp(4rem, 10vw, 8rem);
   --alto-barra-movil: 0px;
 }

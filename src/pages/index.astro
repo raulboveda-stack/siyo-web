@@ -23,7 +23,7 @@ const site = Astro.site!.href;
   <Hero empresa={empresa} />
 
   <section class="seccion contenedor">
-    <div class="cabeza-seccion">
+    <div class="cabeza-seccion revelar">
       <div>
         <p class="etiqueta">Servicio técnico</p>
         <h2>Qué reparamos</h2>
@@ -37,6 +37,7 @@ const site = Astro.site!.href;
     <div class="contenedor venta">
       <FotoConCredito
         data-foto-venta
+        revelar
         src={fotoVenta}
         alt="Gabinete dental moderno con sillón y unidad de tratamiento"
         sizes="(max-width: 767px) 100vw, 45vw"

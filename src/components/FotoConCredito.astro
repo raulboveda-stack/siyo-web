@@ -10,6 +10,8 @@ interface Props {
   anchos?: number[];
   sizes?: string;
   prioritaria?: boolean;
+  revelar?: boolean;
+  class?: string;
   [atributo: `data-${string}`]: unknown;
 }
 const {
@@ -20,10 +22,12 @@ const {
   anchos = [480, 800, 1200, 1600],
   sizes = '(max-width: 767px) 100vw, 50vw',
   prioritaria = false,
+  revelar = false,
+  class: clase,
   ...resto
 } = Astro.props;
 ---
-<figure class="foto" {...resto}>
+<figure class:list={['foto', clase, { 'revelar-foto': revelar }]} {...resto}>
   <Image
     src={src}
     alt={alt}

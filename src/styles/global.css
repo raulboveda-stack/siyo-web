@@ -1,9 +1,10 @@
 @import '@fontsource-variable/manrope';
 @import '@fontsource/dancing-script/latin-400.css';
+@import '@fontsource/instrument-serif/latin-400-italic.css';
 @import './tokens.css';
 
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
   font-family: var(--fuente);
@@ -15,8 +16,8 @@ body {
 img, svg { max-width: 100%; height: auto; display: block; }
 a { color: var(--color-verde); }
 h1, h2, h3 { line-height: 1.15; letter-spacing: -0.02em; margin: 0 0 0.6em; }
-h1 { font-size: clamp(2.1rem, 5vw, 3.6rem); font-weight: 800; }
-h2 { font-size: clamp(1.6rem, 3.2vw, 2.4rem); font-weight: 750; }
+h1 { font-size: clamp(2.4rem, 7vw, 6.5rem); font-weight: 800; letter-spacing: -0.04em; line-height: 0.98; }
+h2 { font-size: clamp(1.9rem, 4.6vw, 4rem); font-weight: 780; letter-spacing: -0.035em; line-height: 1.02; }
 h3 { font-size: 1.2rem; font-weight: 700; }
 p { margin: 0 0 1em; }
 
@@ -41,6 +42,42 @@ p { margin: 0 0 1em; }
 :focus-visible { outline: 3px solid var(--color-verde); outline-offset: 3px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .sr-only:focus { position: static; width: auto; height: auto; clip: auto; }
+
+/* ---- Rediseño nivel B: utilidades editoriales ---- */
+.acento { font-family: var(--fuente-acento); font-style: italic; font-weight: 400; letter-spacing: -0.01em; }
+.numero-seccion {
+  display: block; font-size: 0.85rem; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase;
+  color: currentColor; opacity: 0.8; margin-bottom: 1.2rem;
+}
+.seccion--noche { background: var(--color-noche); color: var(--color-tinta); }
+.seccion--noche a:not(.boton) { color: var(--color-acento); }
+.seccion--noche .etiqueta { color: var(--color-acento); }
+
+/* Revelados: visibles por defecto; animados solo si el navegador lo soporta y la persona no pide menos movimiento. */
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root) { animation: 0.35s var(--curva) both vt-salir; }
+  ::view-transition-new(root) { animation: 0.55s var(--curva) both vt-entrar; }
+
+  @supports (animation-timeline: view()) {
+    .revelar {
+      animation: revelar-texto linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 30%;
+    }
+    .revelar-foto {
+      animation: revelar-foto linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 40%;
+    }
+  }
+}
+@keyframes vt-salir { to { opacity: 0; transform: translateY(-24px); } }
+@keyframes vt-entrar { from { opacity: 0; transform: translateY(32px); } }
+@keyframes revelar-texto { from { opacity: 0; transform: translateY(48px); } }
+@keyframes revelar-foto { from { clip-path: inset(18% 12% 18% 12% round var(--radio-grande)); transform: scale(1.06); } }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
