@@ -44,3 +44,17 @@ describe('public/_headers', () => {
     expect(expira && new Date(expira).getTime()).toBeGreaterThan(Date.now());
   });
 });
+
+describe('public/_headers: CORS', () => {
+  // Cloudflare Pages añade "Access-Control-Allow-Origin: *" por defecto a los estáticos; la web no lo necesita.
+  it('retira Access-Control-Allow-Origin en el bloque /*', () => {
+    const lineas = readFileSync('public/_headers', 'utf8').split(/\r?\n/);
+    const inicio = lineas.findIndex((l) => l.trim() === '/*');
+    const bloque: string[] = [];
+    for (const l of lineas.slice(inicio + 1)) {
+      if (!/^\s+\S/.test(l)) break;
+      bloque.push(l.trim());
+    }
+    expect(bloque).toContain('! Access-Control-Allow-Origin');
+  });
+});
