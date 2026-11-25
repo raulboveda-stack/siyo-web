@@ -78,6 +78,17 @@ p { margin: 0 0 1em; }
     }
   }
 }
+/* Cursor propio (lo crea src/scripts/cursor.ts solo con ratón y sin movimiento reducido) */
+[data-cursor] {
+  position: fixed; top: 0; left: 0; z-index: 60; pointer-events: none;
+  width: 2rem; height: 2rem; border-radius: 50%;
+  border: 1.5px solid var(--color-acento); background: rgb(124 207 142 / 0.08);
+  opacity: 0; transition: opacity 0.3s, width 0.35s var(--curva), height 0.35s var(--curva), background-color 0.3s;
+}
+[data-cursor][data-visible] { opacity: 1; }
+[data-cursor][data-sobre] { width: 3.6rem; height: 3.6rem; background: rgb(124 207 142 / 0.18); }
+.boton { transition: background-color 0.2s, color 0.2s, transform 0.2s, translate 0.35s var(--curva); }
+
 @keyframes vt-salir { to { opacity: 0; transform: translateY(-24px); } }
 @keyframes vt-entrar { from { opacity: 0; transform: translateY(32px); } }
 @keyframes revelar-texto { from { opacity: 0; transform: translateY(48px); } }
