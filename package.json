@@ -14,7 +14,9 @@
     "test:e2e": "playwright test",
     "check:provisional": "node scripts/check-provisional.mjs --despliegue",
     "audit": "npm audit --audit-level=high",
-    "build:produccion": "npm run check:provisional && npm run audit && astro build"
+    "build:produccion": "npm run check:provisional && npm run audit && astro build",
+    "build:vista-previa": "astro build && node scripts/marcar-vista-previa.mjs dist",
+    "desplegar:vista-previa": "npm run build:vista-previa && wrangler pages deploy dist --project-name siyo-web --branch vista-previa"
   },
   "dependencies": {
     "@astrojs/sitemap": "3.7.6",
