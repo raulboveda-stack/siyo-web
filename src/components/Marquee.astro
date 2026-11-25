@@ -9,10 +9,22 @@ const { items } = Astro.props;
     <ul class="marquee__lista">{items.map((i) => <li>{i}</li>)}</ul>
     <ul class="marquee__lista" aria-hidden="true">{items.map((i) => <li>{i}</li>)}</ul>
   </div>
+  <button class="marquee__pausa" type="button" aria-pressed="false" data-marquee-pausa>Pausar animación</button>
 </div>
 
+<script>
+  // WCAG 2.2.2: el movimiento continuo debe poder pausarse con teclado y en táctil.
+  document.querySelectorAll<HTMLButtonElement>('[data-marquee-pausa]').forEach((boton) => {
+    boton.addEventListener('click', () => {
+      const pausado = boton.getAttribute('aria-pressed') !== 'true';
+      boton.setAttribute('aria-pressed', String(pausado));
+      boton.closest('[data-marquee]')?.toggleAttribute('data-pausado', pausado);
+    });
+  });
+</script>
+
 <style>
-  .marquee { overflow: hidden; background: var(--color-acento); color: var(--color-noche); padding-block: clamp(0.9rem, 2vw, 1.4rem); }
+  .marquee { position: relative; overflow: hidden; background: var(--color-acento); color: var(--color-noche); padding-block: clamp(0.9rem, 2vw, 1.4rem); }
   .marquee__pista { display: flex; width: max-content; }
   .marquee__lista { display: flex; list-style: none; margin: 0; padding: 0; }
   .marquee__lista li {
@@ -22,14 +34,23 @@ const { items } = Astro.props;
   .marquee__lista li::after { content: '✳'; font-size: 0.6em; margin-inline: clamp(1rem, 2.5vw, 2.2rem); }
   .marquee__lista li:nth-child(even) { font-family: var(--fuente-acento); font-style: italic; font-weight: 400; }
 
+  .marquee__pausa {
+    position: absolute; right: 0.75rem; top: 50%; translate: 0 -50%;
+    min-height: 36px; padding: 0.3rem 0.8rem; border: 0; border-radius: var(--radio-pill);
+    font: inherit; font-size: 0.75rem; font-weight: 700; cursor: pointer;
+    background: var(--color-noche); color: var(--color-tinta);
+  }
+  .marquee__pausa:focus-visible { outline: 3px solid var(--color-noche); outline-offset: 2px; }
+
   @media (prefers-reduced-motion: no-preference) {
     .marquee__pista { animation: desplazar 38s linear infinite; }
-    .marquee:hover .marquee__pista, .marquee:focus-within .marquee__pista { animation-play-state: paused; }
+    .marquee:hover .marquee__pista, .marquee:focus-within .marquee__pista, .marquee[data-pausado] .marquee__pista { animation-play-state: paused; }
   }
   @media (prefers-reduced-motion: reduce) {
     .marquee__lista { flex-wrap: wrap; row-gap: 0.4rem; padding-inline: 1.25rem; }
     .marquee__lista[aria-hidden='true'] { display: none; }
     .marquee__pista { width: auto; }
+    .marquee__pausa { display: none; }
   }
   @keyframes desplazar { to { transform: translateX(-50%); } }
 </style>

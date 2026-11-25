@@ -57,6 +57,29 @@ const actual = Astro.url.pathname;
   </div>
 </div>
 
+<script>
+  // El popover no es modal: mientras está abierto, el resto de la página se marca inert
+  // para que el tabulador y los lectores de pantalla no lleguen al contenido tapado.
+  // Al abrir, el foco entra en el panel; al cerrar, vuelve al botón Menú.
+  const panel = document.querySelector<HTMLElement>('[data-menu]');
+  const botonMenu = document.querySelector<HTMLElement>('[data-menu-boton]');
+
+  // beforetoggle es síncrono: el inert se pone o se quita antes de que cambie el estado.
+  panel?.addEventListener('beforetoggle', (evento) => {
+    const abierto = (evento as ToggleEvent).newState === 'open';
+    for (const el of Array.from(document.body.children)) {
+      if (el !== panel && el instanceof HTMLElement && el.tagName !== 'SCRIPT') el.inert = abierto;
+    }
+  });
+  panel?.addEventListener('toggle', (evento) => {
+    if ((evento as ToggleEvent).newState === 'open') {
+      panel.querySelector<HTMLElement>('a, button')?.focus();
+    } else if (!document.activeElement || document.activeElement === document.body || panel.contains(document.activeElement)) {
+      botonMenu?.focus();
+    }
+  });
+</script>
+
 <style>
   .cabecera {
     position: sticky; top: 0; z-index: 20;
