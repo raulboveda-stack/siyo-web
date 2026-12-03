@@ -8,8 +8,8 @@ icono: turbina
 orden: 6
 provisional: true
 foto:
-  src: ../../assets/fotos/piezas-de-mano.jpg
-  alt: Turbina, contraángulo y piezas de mano en la bandeja de una unidad dental
+  src: ../../assets/fotos/piezas-de-mano-revision.jpg
+  alt: Micromotor, turbina y contraángulos en revisión en el taller de SIYO
 ---
 
 Reparamos turbinas, contraángulos, piezas de mano y micromotores. Te damos presupuesto antes de reparar, para que decidas si compensa.

@@ -8,8 +8,8 @@ icono: sillon
 orden: 1
 provisional: true
 foto:
-  src: ../../assets/fotos/gabinete-sillon-azul.jpg
-  alt: Sillón dental con taburete y unidad de instrumental en un gabinete
+  src: ../../assets/fotos/gabinete-sillon-instalado.jpg
+  alt: Sillón dental instalado por SIYO en un gabinete luminoso con taburete y lámpara
 ---
 
 El sillón es el corazón de la consulta: si se para, se para la agenda. En SIYO reparamos y mantenemos sillones y unidades dentales de las principales marcas, en tu clínica o en nuestro taller de Logroño.

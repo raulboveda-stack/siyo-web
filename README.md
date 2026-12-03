@@ -129,16 +129,18 @@ Reglas:
 
 ## Créditos de imágenes
 
-| Archivo | Autor | Licencia |
-|---|---|---|
-| `src/assets/fotos/gabinete-sillon-azul.jpg` | [Ozkan Guner / Unsplash](https://unsplash.com/photos/a-dental-room-with-a-blue-chair-and-dental-equipment-AQG6C_xYEpA) | Unsplash License (uso comercial libre) |
-| `src/assets/fotos/gabinete-lupas.jpg` | [Daniel Frank / Pexels](https://www.pexels.com/photo/305565/) | Pexels License (uso comercial libre) |
-| `src/assets/fotos/autoclave-abierto.jpg` | [Pexels 6627665](https://www.pexels.com/photo/view-of-a-medical-sterilizer-6627665/) | Pexels License |
-| `src/assets/fotos/radiologia-panel.jpg` | [Pexels 6501860](https://www.pexels.com/photo/close-up-shot-of-a-person-using-a-dental-x-ray-machine-6501860/) | Pexels License |
-| `src/assets/fotos/piezas-de-mano.jpg` | [Pexels 6502344](https://www.pexels.com/photo/close-up-shot-of-a-dental-handpieces-6502344/) | Pexels License |
-| `src/assets/fotos/compresor-taller.jpg` | [Pexels 9754814](https://www.pexels.com/photo/an-air-compressor-9754814/) | Pexels License |
-| `src/assets/fotos/aspiracion-eyector.jpg` | [Pexels 13209056](https://www.pexels.com/photo/a-white-and-black-saliva-ejector-on-holder-13209056/) | Pexels License |
-| `src/assets/fotos/gabinete-sillon-oscuro.jpg` | [Pavel Danilyuk / Pexels 6812453](https://www.pexels.com/photo/a-dental-equipment-in-the-clinic-6812453/) | Pexels License |
+Las fotos de `src/assets/fotos/` son **propias de SIYO Dental** (trabajos e instalaciones reales), salvo la de compresores:
 
-Son imágenes ilustrativas provisionales, sin crédito visible en la web (las licencias no lo exigen); se sustituirán por fotos propias de SIYO.
+| Archivo | Uso | Origen |
+|---|---|---|
+| `tecnico-siyo-gabinete.jpg` | Hero de la portada | SIYO Dental |
+| `sala-sillones-instalados.jpg` | Portada, franja de venta | SIYO Dental |
+| `gabinete-sillon-instalado.jpg` | Sillones e imagen para compartir (`public/og-siyo.jpg`) | SIYO Dental |
+| `autoclave-durr-abierto.jpg` | Autoclaves | SIYO Dental |
+| `radiologia-panoramico.jpg` | Radiología | SIYO Dental |
+| `aspiracion-motor-cattani.jpg` | Aspiración | SIYO Dental |
+| `piezas-de-mano-revision.jpg` | Instrumental rotatorio | SIYO Dental |
+| `compresor-taller.jpg` | Compresores (provisional) | [Pexels 9754814](https://www.pexels.com/photo/an-air-compressor-9754814/), Pexels License |
+
+Las fotos se guardan optimizadas (máx. 2000 px) y **sin metadatos EXIF**: las del móvil pueden llevar la ubicación GPS de la clínica. Lo comprueba `tests/unit/fotos.test.ts`. Para añadir una foto nueva, optimízala con `sharp(...).rotate().resize(2000, 2000, { fit: 'inside' }).jpeg()` (sharp descarta los metadatos por defecto). No uses fotos en las que se vean logotipos de clínicas cliente, matrículas o personas sin su permiso.
 Para añadir foto a un tipo de equipo, rellena el bloque `foto:` del Markdown en `src/content/tipos-equipo/`.

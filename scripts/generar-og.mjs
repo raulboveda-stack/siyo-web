@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 const ANCHO = 1200, ALTO = 630, NOCHE = '#0f1a14', TINTA = '#e8efe9', ACENTO = '#7ccf8e';
 const ANCHO_FOTO = 560;
 
-const foto = await sharp('src/assets/fotos/gabinete-sillon-azul.jpg')
+const foto = await sharp('src/assets/fotos/gabinete-sillon-instalado.jpg')
   .resize(ANCHO_FOTO, ALTO, { fit: 'cover', position: 'attention' })
   .toBuffer();
 

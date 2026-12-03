@@ -8,8 +8,8 @@ icono: rayos
 orden: 3
 provisional: true
 foto:
-  src: ../../assets/fotos/radiologia-panel.jpg
-  alt: Panel de control táctil de un equipo de radiología dental panorámica
+  src: ../../assets/fotos/radiologia-panoramico.jpg
+  alt: Equipo de radiología panorámica con cráneo de prueba durante una revisión técnica
 ---
 
 Instalamos, reparamos y mantenemos equipos de radiología dental: rayos X intraorales, ortopantomógrafos y escáneres CBCT.

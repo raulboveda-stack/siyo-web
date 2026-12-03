@@ -8,8 +8,8 @@ icono: autoclave
 orden: 2
 provisional: true
 foto:
-  src: ../../assets/fotos/autoclave-abierto.jpg
-  alt: Autoclave abierto con paquetes de instrumental sellados para esterilizar
+  src: ../../assets/fotos/autoclave-durr-abierto.jpg
+  alt: Autoclave Dürr Dental abierto con las bandejas de esterilización a la vista
 ---
 
 Sin esterilización no hay consulta. Reparamos autoclaves y equipos de esterilización para que vuelvas a trabajar cuanto antes y con total seguridad.

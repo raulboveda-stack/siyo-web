@@ -10,7 +10,7 @@ import { tiposEquipoOrdenados } from '../lib/contenido';
 import FotoConCredito from '../components/FotoConCredito.astro';
 import Marquee from '../components/Marquee.astro';
 import ComoTrabajamos from '../components/ComoTrabajamos.astro';
-import fotoVenta from '../assets/fotos/gabinete-lupas.jpg';
+import fotoVenta from '../assets/fotos/sala-sillones-instalados.jpg';
 
 const empresa = await obtenerEmpresa();
 const tipos = await tiposEquipoOrdenados();
@@ -35,7 +35,7 @@ const site = Astro.site!.href;
         data-foto-venta
         revelar
         src={fotoVenta}
-        alt="Gabinete dental moderno con sillón y unidad de tratamiento"
+        alt="Gabinete dental amplio con varios sillones nuevos instalados por SIYO"
         sizes="(max-width: 767px) 100vw, 45vw"
       />
       <div class="revelar">

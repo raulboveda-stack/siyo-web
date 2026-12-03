@@ -8,8 +8,8 @@ icono: aspiracion
 orden: 5
 provisional: true
 foto:
-  src: ../../assets/fotos/aspiracion-eyector.jpg
-  alt: Cánulas de aspiración y eyector de saliva en su soporte de la unidad dental
+  src: ../../assets/fotos/aspiracion-motor-cattani.jpg
+  alt: Motor de aspiración quirúrgica Cattani con su panel de control
 ---
 
 Cuando la aspiración pierde fuerza, el trabajo en boca se complica. Reparamos y mantenemos motores de aspiración, separadores y sistemas de vacío.
