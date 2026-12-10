@@ -2,7 +2,7 @@
 titulo: Política de cookies
 descripcion: Esta web de SIYO Dental no usa cookies de seguimiento ni publicidad. Te explicamos qué servicios externos se cargan y cuándo.
 orden: 3
-provisional: true
+provisional: false
 ---
 
 ## Resumen
@@ -21,4 +21,4 @@ Para saber cuántas visitas recibimos usamos Cloudflare Web Analytics, que no in
 
 ## Más información
 
-Si tienes dudas, escríbenos a [EMAIL].
+Si tienes dudas, escríbenos a info@siyodental.com.

@@ -2,12 +2,12 @@
 titulo: Política de privacidad
 descripcion: Cómo trata SIYO Dental los datos personales que nos envías por la web, conforme al RGPD y la LOPDGDD.
 orden: 2
-provisional: true
+provisional: false
 ---
 
 ## Responsable del tratamiento
 
-[RAZÓN SOCIAL], con CIF [CIF] y domicilio en [DOMICILIO]. Contacto: [EMAIL].
+Siyo Dental S.L., con NIF B13898291 y domicilio en Parque Picos de Urbion 19, 5B, 26008 Logroño (La Rioja). Contacto: info@siyodental.com.
 
 ## Qué datos tratamos y para qué
 
@@ -32,4 +32,4 @@ Estos proveedores actúan como encargados del tratamiento con las garantías exi
 
 ## Tus derechos
 
-Puedes ejercer tus derechos de acceso, rectificación, supresión, oposición, limitación y portabilidad escribiendo a [EMAIL]. Si consideras que no hemos tratado bien tus datos, puedes reclamar ante la Agencia Española de Protección de Datos (aepd.es).
+Puedes ejercer tus derechos de acceso, rectificación, supresión, oposición, limitación y portabilidad escribiendo a info@siyodental.com. Si consideras que no hemos tratado bien tus datos, puedes reclamar ante la Agencia Española de Protección de Datos (aepd.es).

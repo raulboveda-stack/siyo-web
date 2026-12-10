@@ -9,12 +9,12 @@ provisional: true
 
 En cumplimiento del artículo 10 de la Ley 34/2002, de Servicios de la Sociedad de la Información y de Comercio Electrónico (LSSI-CE), se informa:
 
-- **Titular:** [RAZÓN SOCIAL]
-- **CIF:** [CIF]
-- **Domicilio:** [DOMICILIO]
+- **Titular:** Siyo Dental S.L.
+- **NIF:** B13898291
+- **Domicilio:** Parque Picos de Urbion 19, 5B, 26008 Logroño (La Rioja)
 - **Teléfono:** 646 49 10 28
-- **Email:** [EMAIL]
-- **Datos registrales:** [DATOS REGISTRALES, si procede]
+- **Email:** info@siyodental.com
+- **Datos registrales:** [DATOS REGISTRALES: Registro Mercantil de La Rioja, tomo, folio, hoja e inscripción]
 
 ## Objeto
 
