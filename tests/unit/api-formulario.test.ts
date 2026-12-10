@@ -230,6 +230,49 @@ describe('correcciones de la revisión final', () => {
     espia.mockRestore();
   });
 
+  it('registra por qué rechaza Turnstile (códigos y hostname), sin datos personales', async () => {
+    simularFetch({ turnstile: { success: false, hostname: 'siyo.example', 'error-codes': ['invalid-input-secret'] } as any });
+    const espia = vi.spyOn(console, 'error').mockImplementation(() => {});
+    await onRequestPost({ request: peticion(formulario()), env });
+    const registrado = espia.mock.calls.flat().join(' ');
+    expect(registrado).toContain('invalid-input-secret');
+    expect(registrado).toContain('siyo.example');
+    expect(registrado).not.toContain('ana@clinica.es');
+    expect(registrado).not.toContain('secreto');
+    espia.mockRestore();
+  });
+
+  it('registra los códigos de Turnstile aunque responda 400', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ success: false, 'error-codes': ['invalid-input-secret'] }), { status: 400 })));
+    const espia = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const res = await onRequestPost({ request: peticion(formulario()), env });
+    expect(res.headers.get('Location')).toContain('error=turnstile');
+    expect(espia.mock.calls.flat().join(' ')).toContain('invalid-input-secret');
+    espia.mockRestore();
+  });
+
+  it('al rechazar el secreto registra su longitud y si tiene espacios, nunca su valor', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ success: false, 'error-codes': ['invalid-input-secret'] }), { status: 400 })));
+    const espia = vi.spyOn(console, 'error').mockImplementation(() => {});
+    await onRequestPost({ request: peticion(formulario()), env: { ...env, TURNSTILE_SECRET: ' secreto\n' } });
+    const registrado = espia.mock.calls.flat().join(' ');
+    expect(registrado).toContain('longitud_secreto=9');
+    expect(registrado).toContain('espacios=si');
+    expect(registrado).not.toContain('secreto\n');
+    expect(registrado).not.toMatch(/ secreto/);
+    espia.mockRestore();
+  });
+
+  it('registra el hostname cuando Turnstile valida otro dominio', async () => {
+    simularFetch({ turnstile: { success: true, hostname: 'otro.example' } });
+    const espia = vi.spyOn(console, 'error').mockImplementation(() => {});
+    await onRequestPost({ request: peticion(formulario()), env });
+    const registrado = espia.mock.calls.flat().join(' ');
+    expect(registrado).toContain('otro.example');
+    expect(registrado).toContain('siyo.example');
+    espia.mockRestore();
+  });
+
   it('registra las excepciones inesperadas', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => { throw new TypeError('red caída'); }));
     const espia = vi.spyOn(console, 'error').mockImplementation(() => {});

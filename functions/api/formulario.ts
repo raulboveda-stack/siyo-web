@@ -91,10 +91,26 @@ async function verificarTurnstile(token: string, request: Request, env: Env): Pr
     }),
     signal: AbortSignal.timeout(TIMEOUT_MS),
   });
-  if (!res.ok) return false;
-  const datos = (await res.json()) as { success?: boolean; hostname?: string };
+  // Siteverify puede responder 4xx con JSON de códigos de error: se lee igualmente para diagnosticar.
+  const datos = ((await res.json().catch(() => ({}))) ?? {}) as { success?: boolean; hostname?: string; 'error-codes'?: string[] };
+  if (!res.ok) {
+    const codigos = datos['error-codes'] ?? [];
+    // Para diagnosticar un secreto mal pegado: solo su longitud y si lleva espacios, nunca el valor.
+    const pistaSecreto = codigos.includes('invalid-input-secret')
+      ? ` longitud_secreto=${env.TURNSTILE_SECRET.length} espacios=${/\s/.test(env.TURNSTILE_SECRET) ? 'si' : 'no'}`
+      : '';
+    console.error(`[formulario] Turnstile respondió ${res.status} codigos=${codigos.join(',') || '-'}${pistaSecreto}`);
+    return false;
+  }
   const esperado = env.TURNSTILE_HOSTNAME || new URL(request.url).hostname;
-  return datos.success === true && datos.hostname === esperado;
+  const valido = datos.success === true && datos.hostname === esperado;
+  if (!valido) {
+    // Solo diagnóstico técnico: códigos de error y dominios, nunca datos del formulario ni el secreto.
+    console.error(
+      `[formulario] Turnstile rechazado: success=${datos.success} codigos=${(datos['error-codes'] ?? []).join(',') || '-'} hostname=${datos.hostname ?? '-'} esperado=${esperado}`,
+    );
+  }
+  return valido;
 }
 
 function construirEmail(d: DatosFormulario): { asunto: string; html: string } {

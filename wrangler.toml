@@ -1,3 +1,8 @@
 name = "siyo-web"
 pages_build_output_dir = "dist"
 compatibility_date = "2026-11-01"
+
+# Variables no secretas del formulario de contacto (las claves van como secretos en Pages)
+[vars]
+EMAIL_DESTINO = "info@siyodental.com"
+EMAIL_REMITENTE = "Web SIYO Dental <web@siyodental.com>"
