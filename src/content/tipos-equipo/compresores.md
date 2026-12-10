@@ -6,7 +6,7 @@ h1: "Reparación de compresores dentales en Logroño"
 seoDescripcion: Servicio técnico de compresores para clínicas y laboratorios dentales en La Rioja. Revisión de secadores, filtros, purgas y fugas de aire.
 icono: compresor
 orden: 4
-provisional: true
+provisional: false
 foto:
   src: ../../assets/fotos/compresor-taller.jpg
   alt: Compresor de aire con calderín en una sala técnica

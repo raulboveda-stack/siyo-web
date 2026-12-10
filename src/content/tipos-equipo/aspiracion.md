@@ -6,7 +6,7 @@ h1: "Reparación de aspiración dental en Logroño"
 seoDescripcion: Servicio técnico de sistemas de aspiración dental en La Rioja. Motores de aspiración, separadores de amalgama, filtros y pérdida de succión.
 icono: aspiracion
 orden: 5
-provisional: true
+provisional: false
 foto:
   src: ../../assets/fotos/aspiracion-motor-cattani.jpg
   alt: Motor de aspiración quirúrgica Cattani con su panel de control

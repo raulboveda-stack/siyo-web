@@ -6,7 +6,7 @@ h1: "Reparación de autoclaves en Logroño"
 seoDescripcion: Servicio técnico de autoclaves para clínicas dentales en La Rioja. Reparación de errores, juntas, bombas de vacío y mantenimiento preventivo.
 icono: autoclave
 orden: 2
-provisional: true
+provisional: false
 foto:
   src: ../../assets/fotos/autoclave-durr-abierto.jpg
   alt: Autoclave Dürr Dental abierto con las bandejas de esterilización a la vista

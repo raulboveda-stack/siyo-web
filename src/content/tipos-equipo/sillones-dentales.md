@@ -6,7 +6,7 @@ h1: "Reparación de sillones dentales en Logroño"
 seoDescripcion: Servicio técnico de sillones y unidades dentales en La Rioja. Diagnóstico, reparación, mantenimiento preventivo e instalación de equipos nuevos.
 icono: sillon
 orden: 1
-provisional: true
+provisional: false
 foto:
   src: ../../assets/fotos/gabinete-sillon-instalado.jpg
   alt: Sillón dental instalado por SIYO en un gabinete luminoso con taburete y lámpara

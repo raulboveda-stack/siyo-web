@@ -4,7 +4,6 @@ import ZonaServicio from '../components/ZonaServicio.astro';
 import { obtenerEmpresa } from '../lib/empresa';
 import { breadcrumbJsonLd } from '../lib/schema';
 
-// PROVISIONAL: texto pendiente de revisión por SIYO (historia, equipo, años de experiencia)
 const empresa = await obtenerEmpresa();
 const site = Astro.site!.href;
 const valores = [

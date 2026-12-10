@@ -6,7 +6,7 @@ h1: "Reparación de instrumental rotatorio en Logroño"
 seoDescripcion: Reparación de turbinas, contraángulos, piezas de mano y micromotores dentales en Logroño y La Rioja. Presupuesto previo sin compromiso.
 icono: turbina
 orden: 6
-provisional: true
+provisional: false
 foto:
   src: ../../assets/fotos/piezas-de-mano-revision.jpg
   alt: Micromotor, turbina y contraángulos en revisión en el taller de SIYO

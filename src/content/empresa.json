@@ -13,12 +13,12 @@
     },
     "mostrarDireccion": true,
     "horario": [
-      { "dias": "Lunes a viernes", "horas": "[Horario pendiente de confirmar]" }
+      { "dias": "Lunes a viernes", "horas": "8:00 a 20:00" }
     ],
     "zonaServicio": ["Logroño", "La Rioja"],
     "marcas": [],
     "instagram": "https://www.instagram.com/siyo_dental/",
     "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=Siyo+dental+Logro%C3%B1o",
-    "provisional": ["horario", "marcas"]
+    "provisional": []
   }
 ]

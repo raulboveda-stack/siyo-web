@@ -6,7 +6,7 @@ h1: "Servicio técnico de radiología dental en Logroño"
 seoDescripcion: "Reparación, instalación y mantenimiento de equipos de radiología dental en Logroño y La Rioja: rayos X intraorales, ortopantomógrafos y escáneres 3D."
 icono: rayos
 orden: 3
-provisional: true
+provisional: false
 foto:
   src: ../../assets/fotos/radiologia-panoramico.jpg
   alt: Equipo de radiología panorámica con cráneo de prueba durante una revisión técnica
