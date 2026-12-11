@@ -4,7 +4,7 @@ import { join, sep } from 'node:path';
 import { buscarProvisionales } from '../../scripts/check-provisional.mjs';
 
 // SIYO confirmó el horario y los textos de servicios y "Sobre SIYO" (2026-12-10).
-// Solo pueden seguir provisionales los textos legales, a la espera de los datos del titular.
+// Los textos legales se completaron con la certificación registral (2026-12-11).
 describe('contenido confirmado por SIYO', () => {
   it('solo quedan provisionales los textos legales', () => {
     const pendientes = buscarProvisionales('src/content', 'src');
@@ -12,16 +12,17 @@ describe('contenido confirmado por SIYO', () => {
     expect(fueraDeLegales).toEqual([]);
   });
 
-  it('los textos legales llevan los datos del titular y solo falta el dato registral', () => {
-    const pendientes = buscarProvisionales('src/content', 'src');
-    expect(pendientes).toEqual([join('src', 'content', 'legales', 'aviso-legal.md')]);
+  it('no queda ningún contenido provisional: los textos legales están completos', () => {
+    expect(buscarProvisionales('src/content', 'src')).toEqual([]);
     for (const nombre of ['aviso-legal.md', 'privacidad.md', 'cookies.md']) {
       const texto = readFileSync(join('src', 'content', 'legales', nombre), 'utf8');
-      expect(texto).not.toMatch(/\[(RAZÓN SOCIAL|CIF|DOMICILIO|EMAIL)\]/);
+      expect(texto).not.toMatch(/\[(RAZÓN SOCIAL|CIF|DOMICILIO|EMAIL|DATOS REGISTRALES)[^\]]*\]/);
     }
     const aviso = readFileSync(join('src', 'content', 'legales', 'aviso-legal.md'), 'utf8');
     expect(aviso).toContain('Siyo Dental S.L.');
     expect(aviso).toContain('B13898291');
+    // Certificación del Registro Mercantil de La Rioja (8 de junio de 2023).
+    expect(aviso).toContain('Registro Mercantil de La Rioja, tomo 891, folio 173, hoja LO-20324, inscripción 1.ª');
   });
 
   it('el horario publicado es de lunes a viernes de 8:00 a 20:00', () => {

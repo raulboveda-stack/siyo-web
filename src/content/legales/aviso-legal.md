@@ -2,7 +2,7 @@
 titulo: Aviso legal
 descripcion: Aviso legal e información del titular de la web de SIYO Dental, conforme a la LSSI-CE.
 orden: 1
-provisional: true
+provisional: false
 ---
 
 ## Datos del titular
@@ -14,7 +14,7 @@ En cumplimiento del artículo 10 de la Ley 34/2002, de Servicios de la Sociedad 
 - **Domicilio:** Parque Picos de Urbion 19, 5B, 26008 Logroño (La Rioja)
 - **Teléfono:** 646 49 10 28
 - **Email:** info@siyodental.com
-- **Datos registrales:** [DATOS REGISTRALES: Registro Mercantil de La Rioja, tomo, folio, hoja e inscripción]
+- **Datos registrales:** Inscrita en el Registro Mercantil de La Rioja, tomo 891, folio 173, hoja LO-20324, inscripción 1.ª
 
 ## Objeto
 
