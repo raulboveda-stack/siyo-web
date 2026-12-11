@@ -25,6 +25,14 @@ export function localBusinessJsonLd(empresa: Empresa, siteUrl: string): object {
     // Cuando exista la URL de la ficha de Google Business, añadirla aquí.
     sameAs: [empresa.instagram],
   };
+  if (empresa.aperturas?.length) {
+    ld.openingHoursSpecification = empresa.aperturas.map((a) => ({
+      '@type': 'OpeningHoursSpecification',
+      dayOfWeek: a.dias,
+      opens: a.abre,
+      closes: a.cierra,
+    }));
+  }
   if (empresa.mostrarDireccion) {
     ld.address = {
       '@type': 'PostalAddress',
@@ -34,6 +42,9 @@ export function localBusinessJsonLd(empresa: Empresa, siteUrl: string): object {
       addressRegion: empresa.direccion.provincia,
       addressCountry: 'ES',
     };
+    if (empresa.geo) {
+      ld.geo = { '@type': 'GeoCoordinates', latitude: empresa.geo.lat, longitude: empresa.geo.lng };
+    }
   }
   return ld;
 }

@@ -15,6 +15,10 @@
     "horario": [
       { "dias": "Lunes a viernes", "horas": "8:00 a 20:00" }
     ],
+    "aperturas": [
+      { "dias": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], "abre": "08:00", "cierra": "20:00" }
+    ],
+    "geo": { "lat": 42.4592, "lng": -2.4475 },
     "zonaServicio": ["Logroño", "La Rioja"],
     "marcas": [],
     "instagram": "https://www.instagram.com/siyo_dental/",

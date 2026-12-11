@@ -54,18 +54,31 @@ test('la portada declara el negocio local (ProfessionalService, subtipo de Local
   expect(tipos).toContain('ProfessionalService');
 });
 
-test('seguridad: CSP por hashes, enlaces externos seguros y sin violaciones de CSP', async ({ page }) => {
+// astro preview no aplica public/_headers: se inyecta aquí la misma CSP que sirve Cloudflare,
+// para que la prueba detecte violaciones reales.
+function cspDeHeaders(): string {
+  const linea = readFileSync('public/_headers', 'utf8').split(/\r?\n/).find((l) => /^\s+Content-Security-Policy:/i.test(l));
+  return linea!.split(/:(.*)/s)[1].trim();
+}
+
+test('seguridad: CSP completa en cabecera sin hashes, enlaces externos seguros y sin violaciones de CSP', async ({ page }) => {
+  const politica = cspDeHeaders();
+  await page.route('http://localhost:4321/**', async (route) => {
+    if (route.request().resourceType() !== 'document') return route.continue();
+    const respuesta = await route.fetch();
+    await route.fulfill({ response: respuesta, headers: { ...respuesta.headers(), 'content-security-policy': politica } });
+  });
   const violaciones: string[] = [];
   page.on('console', (m) => {
     if (/Content Security Policy/i.test(m.text())) violaciones.push(m.text());
   });
   for (const ruta of rutasDelSitemap()) {
     await page.goto(ruta, { waitUntil: 'networkidle' });
-    const csp = await page.locator('meta[http-equiv="content-security-policy" i]').getAttribute('content');
-    expect(csp, ruta).toBeTruthy();
-    const scriptSrc = csp!.split(';').map((d) => d.trim()).find((d) => d.startsWith('script-src'));
+    // Una sola política: la de la cabecera (una <meta> adicional se sumaría y confundiría).
+    await expect(page.locator('meta[http-equiv="content-security-policy" i]'), ruta).toHaveCount(0);
+    const scriptSrc = politica.split(';').map((d) => d.trim()).find((d) => d.startsWith('script-src'));
     expect(scriptSrc, ruta).toBeTruthy();
-    expect(scriptSrc, ruta).not.toContain('unsafe-inline');
+    expect(scriptSrc, ruta).not.toMatch(/unsafe-inline|sha384-/);
 
     const rels = await page.locator('a[target="_blank"]').evaluateAll((as) => as.map((a) => a.getAttribute('rel') ?? ''));
     for (const rel of rels) expect(rel, ruta).toContain('noopener');

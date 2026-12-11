@@ -17,6 +17,12 @@ const empresa = defineCollection({
     }),
     mostrarDireccion: z.boolean(),
     horario: z.array(z.object({ dias: z.string(), horas: z.string() })),
+    // Versión estructurada del horario para Google (días en inglés de schema.org, horas HH:MM).
+    aperturas: z
+      .array(z.object({ dias: z.array(z.string()), abre: z.string(), cierra: z.string() }))
+      .optional(),
+    // Coordenadas aproximadas del local (nivel de calle, OpenStreetMap).
+    geo: z.object({ lat: z.number(), lng: z.number() }).optional(),
     zonaServicio: z.array(z.string()),
     marcas: z.array(z.object({ nombre: z.string() })),
     instagram: z.string().url(),

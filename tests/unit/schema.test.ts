@@ -80,3 +80,39 @@ describe("serviceJsonLd", () => {
     expect(ld.areaServed.map((a: any) => a.name)).toEqual(["Logroño", "La Rioja"]);
   });
 });
+
+describe('localBusinessJsonLd: horario y ubicación', () => {
+  const conDatos = {
+    ...empresa,
+    aperturas: [{ dias: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], abre: '08:00', cierra: '20:00' }],
+    geo: { lat: 42.4592, lng: -2.4475 },
+  } as Empresa;
+
+  it('declara el horario como openingHoursSpecification', () => {
+    const ld = localBusinessJsonLd(conDatos, site) as any;
+    expect(ld.openingHoursSpecification).toEqual([
+      {
+        '@type': 'OpeningHoursSpecification',
+        dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+        opens: '08:00',
+        closes: '20:00',
+      },
+    ]);
+  });
+
+  it('declara las coordenadas como GeoCoordinates junto a la dirección', () => {
+    const ld = localBusinessJsonLd(conDatos, site) as any;
+    expect(ld.geo).toEqual({ '@type': 'GeoCoordinates', latitude: 42.4592, longitude: -2.4475 });
+  });
+
+  it('no publica coordenadas si la dirección está oculta', () => {
+    const ld = localBusinessJsonLd({ ...conDatos, mostrarDireccion: false }, site) as any;
+    expect(ld).not.toHaveProperty('geo');
+  });
+
+  it('sin datos de horario ni ubicación no añade esos campos', () => {
+    const ld = localBusinessJsonLd(empresa, site) as any;
+    expect(ld).not.toHaveProperty('openingHoursSpecification');
+    expect(ld).not.toHaveProperty('geo');
+  });
+});
